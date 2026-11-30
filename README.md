@@ -6,9 +6,12 @@ the rigging setting per box, the frame pick point and site angle. Tap boxes off 
 Independent tool, not affiliated with any loudspeaker manufacturer.
 
 ## Status
-- Works now: app shell, array list, per-array side-view diagram, per-box angle/pin list with checkoff, JSON import.
-- Provisional: reading the text of an exported installation/mechanical report PDF. The patterns are a guess until tested on a real report.
-- Not possible: reading native project files directly. Project (.xmlp), .xmlc and Network Manager (.nwm) files are encrypted, so the app reads the exported report instead.
+- **Soundvision report PDF**: supported. Reads groups (nested), each source's bumper and setting, pick-up hole, fixations, motors, site/azimuth, weights, motor loads, mechanical warnings, and the per-box table (angle, site, top/bottom Z, Panflex). Checked against a Soundvision 2026.4 report.
+- Native Soundvision project (.xmlp), .xmlc and Network Manager (.nwm) files are encrypted, so the app asks for the exported report instead.
+- Planned: d&b ArrayCalc (MVR export) and Meyer MAPP 3D (system report / CSV) readers.
+
+## Using it
+In Soundvision, export the report as a PDF, AirDrop or save it to Files, then tap Import in the app.
 
 ## Build
 Requires Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).

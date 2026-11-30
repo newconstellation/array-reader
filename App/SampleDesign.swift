@@ -2,15 +2,19 @@ import ArrayReaderCore
 
 /// Made-up demo data so the app has something to show before a file is imported.
 enum SampleDesign {
-    static let demo = SystemDesign(name: "Demo show", source: "Demo (not a real design)", arrays: [
-        LineArray(name: "Main L", frame: "Frame A", pickPoint: "Hole 7", siteAngle: -1,
-                  trimHeight: 9.5, totalWeight: 812,
-                  elements: [0, 0.25, 0.5, 1, 1, 2, 3, 4, 5, 7, 10, 10].enumerated().map {
-                      Enclosure(index: $0.offset + 1, model: "Box 12", splay: $0.element)
-                  }),
-        LineArray(name: "Out L", frame: "Frame B", pickPoint: "Hole 4", siteAngle: -3,
-                  elements: [0, 1, 2, 3, 5, 7, 10, 10].enumerated().map {
-                      Enclosure(index: $0.offset + 1, model: "Box 10", splay: $0.element)
-                  }),
-    ])
+    static let demo: SystemDesign = {
+        func hang(_ id: Int, _ name: String, _ model: String, site: Double, splays: [Double?]) -> LineArray {
+            var aim = site
+            let boxes = splays.enumerated().map { i, s -> Enclosure in
+                if i > 0 { aim -= s ?? 0 }
+                return Enclosure(label: "#\(i + 1)", model: model, splay: s, site: aim)
+            }
+            return LineArray(id: id, name: name, group: "Demo", configuration: "vertical, flown array",
+                             frame: "Frame A", pickPoint: "6", motors: 1, siteAngle: site, elements: boxes)
+        }
+        return SystemDesign(name: "Demo (not a real design)", arrays: [
+            hang(0, "Main L", "Box 12", site: -2, splays: [0, 0.5, 1, 2, 3, 5, 7.5, 10]),
+            hang(1, "Delay L", "Box 8", site: -10, splays: [nil, 2, 5, 10]),
+        ])
+    }()
 }

@@ -7,6 +7,7 @@ let package = Package(
     products: [.library(name: "ArrayReaderCore", targets: ["ArrayReaderCore"])],
     targets: [
         .target(name: "ArrayReaderCore"),
-        .testTarget(name: "ArrayReaderCoreTests", dependencies: ["ArrayReaderCore"]),
+        .testTarget(name: "ArrayReaderCoreTests", dependencies: ["ArrayReaderCore"],
+                    resources: [.copy("Fixtures")]),
     ]
 )

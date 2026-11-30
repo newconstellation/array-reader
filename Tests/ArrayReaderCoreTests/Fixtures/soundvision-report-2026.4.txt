@@ -1,0 +1,509 @@
+                                                        Soundvision
+                                                                      Version: 2026.4
+
+
+                                                                    Date: 2026/11/29
+                                  File name: Sample Show.xmlp
+
+
+
+
+Comments: Sample
+
+
+
+
+Distance unit: ft.in
+Scale factor:   1.000000
+Weight unit:    lb
+Delay unit:     ms
+
+
+
+
+1. Group: Mains
+
+
+1. Source: KARA L
+
+
+1. 1. Physical configuration
+
+
+Configuration: vertical, flown array
+
+
+Bumper: M-BUMP+MBAR hole B
+# motors: 1
+Front pickup position (X; Y; Z, ft.in): 6 (57.00; 6.11; 19.07)
+
+
+Position (X; Y; Z, ft.in): 57.00; 8.00; 19.00
+Site: -7 °
+Azimuth: 0 °
+
+                                                                        Page 1 of 24
+Spatial dimensions (X; Y; Z, ft.in): 2.05; 3.02; 6.06
+Bottom elevation: 13.05 ft.in
+Top site: -7 °
+Bottom site: -31.5 °
+
+
+Total weight (Enclosures + Frames): 462.64 lb
+Total enclosure weight: 394.29 lb
+Front motor load: 462.64 lb
+
+
+  #      Type       Angles (°)       Site (°)    Top Z (ft.in)   Bottom Z (ft.in)   Panflex
+#1     KARA II                   5          -7           19.00              18.02     55/55
+#2     KARA II                   1          -8           18.02              17.04     55/55
+#3     KARA II                   1          -9           17.04              16.06     55/55
+#4     KARA II                   2        -11            16.06              15.09     55/55
+#5     KARA II                   3        -14            15.09              14.11     55/55
+#6     KARA II                 7.5      -21.5            14.11              14.02     55/55
+#7     KARA II                 10       -31.5            14.02              13.05     55/55
+
+
+1. 2. Acoustic configuration
+
+
+None
+
+2. Group: Delays
+
+
+1. Source: KIVA IL
+
+
+
+
+                                                                                 Page 3 of 24
+1. 1. Physical configuration
+
+
+Configuration: vertical, flown array
+
+
+Bumper: KIBU-SB front
+# motors: 1
+Front pickup position (X; Y; Z, ft.in): 10 (79.07; 47.01; 19.06)
+
+
+Position (X; Y; Z, ft.in): 80.00; 48.00; 19.00
+Site: -16 °
+Azimuth: 25 °
+
+
+Spatial dimensions (X; Y; Z, ft.in): 1.09; 2.02; 3.05
+Bottom elevation: 16.04 ft.in
+Top site: -16 °
+Bottom site: -45.5 °
+
+
+Total weight (Enclosures + Frames): 177.91 lb
+Total enclosure weight: 154.32 lb
+Front motor load: 177.91 lb
+
+
+     #        Type      Angles (°)       Site (°)       Top Z (ft.in)    Bottom Z (ft.in)
+#1       KIVA II                                 -16             19.00               18.05
+#2       KIVA II                     2           -18             18.05               17.11
+#3       KIVA II                     5           -23             17.10               17.04
+#4       KIVA II                  7.5        -30.5               17.03               16.09
+#5       KIVA II                   15        -45.5               16.09               16.04
+
+
+1. 2. Acoustic configuration
+
+
+None
+
+
+
+
+                                                                              Page 4 of 24
+2. Source: KIVA R
+
+
+2. 1. Physical configuration
+
+
+Configuration: vertical, flown array
+
+
+Bumper: KIBU-SB front
+# motors: 1
+Front pickup position (X; Y; Z, ft.in): 10 (-79.07; 47.01; 19.06)
+
+
+Position (X; Y; Z, ft.in): -80.00; 48.00; 19.00
+Site: -16 °
+Azimuth: -25 °
+
+
+Spatial dimensions (X; Y; Z, ft.in): 1.09; 2.02; 3.05
+Bottom elevation: 16.04 ft.in
+Top site: -16 °
+Bottom site: -45.5 °
+
+
+Total weight (Enclosures + Frames): 177.91 lb
+Total enclosure weight: 154.32 lb
+Front motor load: 177.91 lb
+
+
+     #        Type      Angles (°)       Site (°)       Top Z (ft.in)    Bottom Z (ft.in)
+#1       KIVA II                                  -16            19.00               18.05
+#2       KIVA II                     2            -18            18.05               17.11
+#3       KIVA II                     5            -23            17.10               17.04
+#4       KIVA II                  7.5        -30.5               17.03               16.09
+#5       KIVA II                   15        -45.5               16.09               16.04
+
+
+
+
+                                                                              Page 5 of 24
+2. 2. Acoustic configuration
+
+
+None
+
+
+3. Source: KIVA C
+
+
+3. 1. Physical configuration
+
+
+Configuration: vertical, flown array
+
+
+Bumper: KIBU-SB front
+# motors: 1
+Front pickup position (X; Y; Z, ft.in): 11 (0.00; 56.10; 19.06)
+
+
+Position (X; Y; Z, ft.in): 0.00; 58.00; 19.00
+Site: -15.1 °
+Azimuth: 0 °
+
+
+Spatial dimensions (X; Y; Z, ft.in): 1.09; 2.05; 3.08
+Bottom elevation: 15.12 ft.in
+Top site: -15.1 °
+Bottom site: -60.6 °
+
+
+Total weight (Enclosures + Frames): 208.78 lb
+Total enclosure weight: 185.19 lb
+Front motor load: 208.78 lb
+
+
+     #        Type      Angles (°)       Site (°)       Top Z (ft.in)     Bottom Z (ft.in)
+#1       KIVA II                                -15.1             19.00               18.05
+#2       KIVA II                     3          -18.1             18.05               17.11
+#3       KIVA II                     5          -23.1             17.10               17.04
+#4       KIVA II                  7.5           -30.6             17.03               16.09
+
+
+                                                                               Page 6 of 24
+     #        Type       Angles (°)       Site (°)       Top Z (ft.in)       Bottom Z (ft.in)
+#5       KIVA II                     15          -45.6            16.09                  16.04
+#6       KIVA II                     15          -60.6            16.03                  15.12
+
+
+3. 2. Acoustic configuration
+
+
+None
+
+
+3. Group: Outfill
+
+
+1. Group: Flown Down C
+
+
+1. Source: X8 Flown L
+
+
+1. 1. Physical configuration
+
+
+Configuration: horizontal, flown array
+
+
+Position (X; Y; Z, ft.in): -8.00; 24.00; 20.00
+Site: -40 °
+Azimuth: -25 °
+
+
+Spatial dimensions (X; Y; Z, ft.in): 1.05; 0.11; 1.00
+Bottom elevation: 19.09 ft.in
+Top site: -40 °
+Bottom site: -40 °
+
+
+Total weight (Enclosures + Frames): 26.46 lb
+
+
+     #        Type     Site (°)       Top Z (ft.in)       Bottom Z (ft.in)
+#1       X8                    -40               20.04                   19.08
+
+
+
+
+                                                                                  Page 7 of 24
+1. 2. Acoustic configuration
+
+
+Gain: 4 dB
+
+
+2. Source: X8 Flown R
+
+
+2. 1. Physical configuration
+
+
+Configuration: horizontal, flown array
+
+
+Position (X; Y; Z, ft.in): 8.00; 24.00; 20.00
+Site: -40 °
+Azimuth: 25 °
+
+
+Spatial dimensions (X; Y; Z, ft.in): 1.05; 0.11; 1.00
+Bottom elevation: 19.09 ft.in
+Top site: -40 °
+Bottom site: -40 °
+
+
+Total weight (Enclosures + Frames): 26.46 lb
+
+
+     #        Type     Site (°)      Top Z (ft.in)      Bottom Z (ft.in)
+#1       X8                    -40              20.04               19.08
+
+
+2. 2. Acoustic configuration
+
+
+Gain: 4 dB
+
+
+2. Source: KIVA Out L
+
+
+
+
+                                                                            Page 8 of 24
+2. 1. Physical configuration
+
+
+Configuration: vertical, flown array
+
+
+Bumper: KIBU-SB front
+# motors: 1
+Front pickup position (X; Y; Z, ft.in): 8 (79.06; 7.04; 19.05)
+
+
+Position (X; Y; Z, ft.in): 80.00; 8.00; 19.00
+Site: -17.6 °
+Azimuth: 35 °
+
+
+Spatial dimensions (X; Y; Z, ft.in): 1.09; 1.09; 2.05
+Bottom elevation: 17.04 ft.in
+Top site: -17.6 °
+Bottom site: -37.6 °
+
+
+Total weight (Enclosures + Frames): 116.18 lb
+Total enclosure weight: 92.59 lb
+Front motor load: 116.18 lb
+
+
+     #        Type      Angles (°)       Site (°)       Top Z (ft.in)    Bottom Z (ft.in)
+#1       KIVA II                                -17.6            19.00               18.05
+#2       KIVA II                     5          -22.6            18.05               17.11
+#3       KIVA II                   15           -37.6            17.10               17.04
+
+
+2. 2. Acoustic configuration
+
+
+None
+
+
+
+
+                                                                              Page 9 of 24
+3. Source: KIVA Out R
+
+
+3. 1. Physical configuration
+
+
+Configuration: vertical, flown array
+
+
+Bumper: KIBU-SB front
+# motors: 1
+Front pickup position (X; Y; Z, ft.in): 8 (-79.06; 7.04; 19.05)
+
+
+Position (X; Y; Z, ft.in): -80.00; 8.00; 19.00
+Site: -17.6 °
+Azimuth: -35 °
+
+
+Spatial dimensions (X; Y; Z, ft.in): 1.09; 1.09; 2.05
+Bottom elevation: 17.04 ft.in
+Top site: -17.6 °
+Bottom site: -37.6 °
+
+
+Total weight (Enclosures + Frames): 116.18 lb
+Total enclosure weight: 92.59 lb
+Front motor load: 116.18 lb
+
+
+     #        Type       Angles (°)       Site (°)       Top Z (ft.in)    Bottom Z (ft.in)
+#1       KIVA II                                 -17.6            19.00               18.05
+#2       KIVA II                      5          -22.6            18.05               17.11
+#3       KIVA II                   15            -37.6            17.10               17.04
+
+
+3. 2. Acoustic configuration
+
+
+None
+
+
+
+
+                                                                              Page 10 of 24
+6. Group: Subs
+
+
+
+
+                                                                            Page 18 of 24
+1. Source: KS28 L
+
+
+1. 1. Physical configuration
+
+
+Configuration: vertical, stacked array
+
+
+Position (X; Y; Z, ft.in): 36.00; 8.00; 0.00
+Site: 0 °
+Azimuth: 0 °
+
+
+Spatial dimensions (X; Y; Z, ft.in): 13.02; 2.04; 1.10
+Bottom elevation: 0.00 ft.in
+Top site: 0 °
+Bottom site: 0 °
+
+
+Total weight (Enclosures + Frames): 522.49 lb
+
+
+Mechanical warnings:
+ CAUTION
+ Tipping hazard
+ L-Acoustics recommends securing the array to the ground.
+
+
+
+
+     #          Type      Site (°)       Top Z (ft.in)    Bottom Z (ft.in)
+C1 #1       KS28                     0             1.10                0.00
+C2 #1       KS28                     0             1.10                0.00
+C3 #1       KS28                     0             1.10                0.00
+
+
+1. 2. Acoustic configuration
+
+
+
+
+                                                                              Page 19 of 24
+Enclosure C1 #1 - KS28
+
+
+
+
+Enclosure C3 #1 - KS28
+
+
+
+
+7. Group: KARA FF
+
+
+1. Source: KARA II 4
+
+
+1. 1. Physical configuration
+
+
+Configuration: vertical, stacked array
+
+
+Bumper: KARA-MinibuEx
+# fixations: 4
+Front right fixation position (X; Y; Z, ft.in): Fr (22.10; 11.08; 3.00)
+Front left fixation position (X; Y; Z, ft.in): Fl (25.02; 11.08; 3.00)
+Rear right fixation position (X; Y; Z, ft.in): Rr (22.10; 9.12; 3.01)
+Rear left fixation position (X; Y; Z, ft.in): Rl (25.02; 9.12; 3.01)
+# motors: 0
+
+
+Position (X; Y; Z, ft.in): 24.00; 12.00; 3.00
+
+
+                                                                                 Page 21 of 24
+Site: -2 °
+Azimuth: 0 °
+
+
+Spatial dimensions (X; Y; Z, ft.in): 2.06; 2.02; 1.03
+Bottom elevation: 3.00 ft.in
+Top site: -2 °
+Bottom site: -2 °
+
+
+Total weight (Enclosures + Frames): 81.46 lb
+Total enclosure weight: 56.33 lb
+
+
+Mechanical warnings:
+ WARNING
+ Tipping hazard
+ Change the site angle, rigging option, or number of enclosures.
+
+
+ CAUTION
+ Tipping hazard
+ L-Acoustics recommends securing the array to the ground.
+
+
+
+
+  #          Type   Angles (°)       Site (°)    Top Z (ft.in)   Bottom Z (ft.in)   Panflex
+#1     KARA II                   5          -2            4.02               3.05     55/55
+
+
+1. 2. Acoustic configuration
+
+
+None
+
+
