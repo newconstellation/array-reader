@@ -53,14 +53,14 @@ final class ClairCanvasReportReaderTests: XCTestCase {
     func testCircuits() {
         let main = design.arrays[0]
         XCTAssertEqual(main.elements.map(\.amp), ["CKT 1", "CKT 1", "CKT 2", "CKT 2", "CKT 2", "CKT 2",
-                                                  "CKT 3 · NFC -2", "CKT 3 · NFC -2", "CKT 3 · NFC -2", "CKT 3 · NFC -2",
-                                                  "CKT 4 · NFC -7", "CKT 4 · NFC -7", "CKT 4 · NFC -7", "CKT 4 · NFC -7"])
+                                                  "CKT 3", "CKT 3", "CKT 3", "CKT 3",
+                                                  "CKT 4", "CKT 4", "CKT 4", "CKT 4"])
         XCTAssertEqual(main.linkRuns, [0...1, 2...5, 6...9, 10...13])
         let side = design.arrays[1]
         XCTAssertEqual(side.azimuth, 78.97)
         XCTAssertEqual(side.configuration, "L+R pair, ±78.97° horizontal, PS10 amplifier hung below")
         XCTAssertEqual(side.linkRuns, [0...1, 2...3, 4...5, 6...7])
-        XCTAssertEqual(side.elements[4].amp, "CKT 3 · NFC -1")
+        XCTAssertEqual(side.elements[4].amp, "CKT 3")
         let subs = design.arrays[2]
         XCTAssertEqual(subs.elements.map(\.amp), ["CKT 1", "CKT 2", "CKT 3"])
         XCTAssertEqual(subs.linkMode, "hard pin")

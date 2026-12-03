@@ -16,7 +16,8 @@ import Foundation
 ///
 /// Columns only make sense by position, so this reader takes positioned text runs
 /// rather than lines. A circuit number (CKT) sits level with the middle of the boxes
-/// it drives, so each circuit is given the run of boxes centred on it; NFC values sit
+/// it drives, so each circuit is given the run of boxes centred on it. NFC (near field
+/// compensation) values sit beside their circuit; they don't affect flying, so they're skipped.
 /// beside their circuit.
 public enum ClairCanvasReportReader: DesignLayoutReader {
     public typealias Run = PDFContentText.Run
@@ -133,7 +134,6 @@ public enum ClairCanvasReportReader: DesignLayoutReader {
 
         // Circuits: each takes the run of boxes centred on its number.
         let circuits = body.filter { kind($0) == "ckt" && Int($0.text) != nil }.sorted { $0.top < $1.top }
-        let nfcs = body.filter { kind($0) == "nfc" && Double($0.text) != nil }
         var next = 0
         for ckt in circuits {
             // Skip boxes above this circuit that no circuit drives.
@@ -143,8 +143,8 @@ public enum ClairCanvasReportReader: DesignLayoutReader {
             }
             guard next < boxes.count else { break }
             let end = bestEnd(boxes, from: next, centre: ckt.top)
-            var amp = "CKT \(ckt.text)"
-            if let nfc = nfcs.first(where: { abs($0.top - ckt.top) < ckt.size * 0.5 }) { amp += " · NFC \(nfc.text)" }
+            // NFC (near field compensation) beside it is a tuning setting, not rigging: left out.
+            let amp = "CKT \(ckt.text)"
             for i in next...end { boxes[i].box.amp = amp }
             next = end + 1
         }
