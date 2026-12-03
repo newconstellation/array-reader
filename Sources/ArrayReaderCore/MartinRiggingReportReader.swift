@@ -37,7 +37,9 @@ public enum MartinRiggingReportReader: DesignTextReader {
         var inTable = false
 
         for raw in text.components(separatedBy: .newlines) {
-            let line = raw.trimmingCharacters(in: .whitespaces)
+            // An embedded image's placeholder (U+FFFC) can sit between two cells with no space,
+            // e.g. "12    WPL    7.5\u{FFFC}Read Load": treat it as a column break.
+            let line = raw.replacingOccurrences(of: "\u{FFFC}", with: "    ").trimmingCharacters(in: .whitespaces)
             if line.isEmpty { continue }
             if let g = TextMatch.groups(line, #"Rigging Report for Array\s*:\s*(.+?)\s+-\s+\d{1,2}-\w{3}-\d{4}"#) {
                 array.name = g[1]; continue
@@ -70,8 +72,14 @@ public enum MartinRiggingReportReader: DesignTextReader {
         // Properties: a label followed by its value (and unit).
         var values: [String: (String, String?)] = [:]
         for (i, cell) in stream.enumerated() {
-            if cell == "Lift", i + 1 < stream.count, stream[i + 1] == "Point", i > 0, Int(stream[i - 1]) != nil {
-                values["Lift Point"] = (stream[i - 1], nil)
+            // The lift point number can land before "Lift Point", between the two words, or after them.
+            if cell == "Lift", i + 1 < stream.count {
+                if stream[i + 1] == "Point" {
+                    if i > 0, Int(stream[i - 1]) != nil { values["Lift Point"] = (stream[i - 1], nil) }
+                    else if i + 2 < stream.count, Int(stream[i + 2]) != nil { values["Lift Point"] = (stream[i + 2], nil) }
+                } else if Int(stream[i + 1]) != nil, i + 2 < stream.count, stream[i + 2] == "Point" {
+                    values["Lift Point"] = (stream[i + 1], nil)
+                }
             }
             guard let label = labels.first(where: { cell == $0 }), i + 1 < stream.count else { continue }
             let value = stream[i + 1]
@@ -100,6 +108,9 @@ public enum MartinRiggingReportReader: DesignTextReader {
         if let method = values["Method"]?.0.lowercased() {
             array.deployment = method.contains("stack") || method.contains("ground") ? .stacked : .flown
             array.configuration = method
+            // A flown array hangs from a grid. The report doesn't name it, so the drawing gets a
+            // generic frame on top and the pick line comes from it.
+            if array.deployment == .flown { array.frame = "Grid" }
         }
         array.pickPoint = values["Lift Point"]?.0
         array.pickHeight = values["Height"]?.0

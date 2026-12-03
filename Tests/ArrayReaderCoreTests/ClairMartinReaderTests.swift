@@ -124,5 +124,43 @@ final class MartinRiggingReportReaderTests: XCTestCase {
         XCTAssertEqual(a.totalWeight, "1856 lbs")
         XCTAssertEqual(a.frontMotorLoad, "690 lbs")
         XCTAssertEqual(a.rearMotorLoad, "1166 lbs")
+        XCTAssertEqual(a.frame, "Grid")
+        let geometry = HangGeometry(array: a)
+        XCTAssertNotNil(geometry.frame)
+    }
+
+    /// iOS PDFKit puts an embedded image's placeholder (U+FFFC) into the text, here right between
+    /// the bottom box's splay and the next property cell (line shapes from a real report).
+    func testImagePlaceholderBetweenCells() throws {
+        let text = """
+            Rigging Report for Array : Main - 03-Jun-2025 10:52:54
+            \u{FFFC}
+            Splay    Array Side View    Properties
+            Type ang    Value Unit
+            1    WPL Aim    Aiming
+            2    WPL    0.5    Design Aim    -5.9    deg
+            3    WPL    1    Bottom Ang    -50.4    deg
+            4    WPL    2    Mounting
+            5    WPL    2    Method    flown
+            6    WPL    2    Lift    2
+            Point
+            7    WPL    3
+            Height    38.00    ft
+            8    WPL    5
+            X Dist    58.00    ft
+            9    WPL    6
+            Loading
+            10    WPL    7.5    Total Mass    1856    lbs
+            11    WPL    7.5    Front Load    690    lbs
+            12    WPL    7.5\u{FFFC}Read Load    1166    lbs
+            BGVC1 Status    PASS
+            D2P file : Sample
+            """
+        let a = try XCTUnwrap(DesignReaders.read(text: text, name: "fixture").arrays.first)
+        XCTAssertEqual(a.elements.map(\.splay), [nil, 0.5, 1, 2, 2, 2, 3, 5, 6, 7.5, 7.5, 7.5])
+        XCTAssertEqual(a.elements.last?.site ?? 0, -50.4, accuracy: 1e-9)
+        XCTAssertEqual(a.rearMotorLoad, "1166 lbs")
+        XCTAssertEqual(a.pickPoint, "2")
+        XCTAssertEqual(a.frame, "Grid")
     }
 }
