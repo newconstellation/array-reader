@@ -78,7 +78,8 @@ public enum MAPPProjectReader {
         array.elements = elements.enumerated().map { i, e in
             let splay = e.double("SplayAngle") ?? 0
             tilt += splay
-            return Enclosure(label: "#\(i + 1)", model: e.first("Name")?.text ?? "?", splay: splay, site: -tilt)
+            return Enclosure(label: "#\(i + 1)", model: e.first("Name")?.text ?? "?", splay: splay, site: -tilt,
+                             amp: output(e))
         }
         return array
     }
@@ -88,7 +89,8 @@ public enum MAPPProjectReader {
     static func pointSource(_ node: XMLTree.Node) -> LineArray {
         var array = base(node, configuration: "point-source array")
         array.elements = node.children.filter { $0.tag == "PointSourceLSElement" }.enumerated().map { i, e in
-            Enclosure(label: "#\(i + 1)", model: e.first("Name")?.text ?? "?", splay: e.double("SplayAngle"))
+            Enclosure(label: "#\(i + 1)", model: e.first("Name")?.text ?? "?", splay: e.double("SplayAngle"),
+                      amp: output(e))
         }
         return array
     }
@@ -98,9 +100,21 @@ public enum MAPPProjectReader {
         var array = base(node, configuration: inverted ? "single loudspeaker, inverted" : "single loudspeaker")
         let site = array.siteAngle
         array.elements = node.children.filter { $0.tag == "IndividualLSElement" }.enumerated().map { i, e in
-            Enclosure(label: "#\(i + 1)", model: e.first("Name")?.text ?? "?", site: site)
+            Enclosure(label: "#\(i + 1)", model: e.first("Name")?.text ?? "?", site: site, amp: output(e))
         }
         return array
+    }
+
+    /// "GALAXY 816 1 · Delays 1-2 LYON": the processor output feeding this element.
+    static func output(_ e: XMLTree.Node) -> String? {
+        let processor = e.first("ProcessorName")?.text.nonEmpty
+        let channel = e.first("OutputChannelName")?.text.nonEmpty
+        switch (processor, channel) {
+        case let (p?, c?): return "\(p) · \(c)"
+        case let (p?, nil): return p
+        case let (nil, c?): return c
+        default: return nil
+        }
     }
 
     /// Rigging grids are listed as the first element (MTG-…, MG-…).

@@ -43,6 +43,9 @@ final class ArrayCalcReaderTests: XCTestCase {
         XCTAssertEqual(mains.elements.last?.site, -63.3)
         XCTAssertEqual(mains.compositionSummary, "12 × KSL8 + 4 × KSL12")
         XCTAssertEqual(mains.configuration, "flown KSL array")
+        XCTAssertEqual(mains.linkMode, "tension")
+        XCTAssertEqual(mains.elements.prefix(2).map(\.amp), ["MAINS L 01-02 (D90) ch A", "MAINS L 01-02 (D90) ch C"])
+        XCTAssertTrue(mains.linkRuns.isEmpty)   // one box per channel
     }
 
     func testPointSourcesAndGround() throws {
@@ -52,6 +55,10 @@ final class ArrayCalcReaderTests: XCTestCase {
         XCTAssertEqual(ff.elements.count, 6)
         XCTAssertTrue(ff.elements.allSatisfy { $0.site == nil && $0.pin != nil })
         XCTAssertEqual(ff.elements.first?.pinLabel, "tilt 0°, pan 0°")
+        XCTAssertNil(ff.linkMode)
+        let subs = try array("GROUND SUBs")
+        XCTAssertEqual(subs.elements.map(\.amp), ["GROUND SU 01-02 (D80) ch A", "GROUND SU 01-02 (D80) ch A"])
+        XCTAssertEqual(subs.linkRuns, [0...1])   // two subs jumpered on one channel
     }
 }
 #endif

@@ -69,6 +69,8 @@ public struct LineArray: Codable, Hashable, Identifiable, Sendable {
     public var totalWeight: String?
     public var frontMotorLoad: String?
     public var rearMotorLoad: String?
+    /// Rigging link mode for systems that have one, "tension" or "compression".
+    public var linkMode: String?
     public var warnings: [String]
     public var elements: [Enclosure]
 
@@ -77,7 +79,7 @@ public struct LineArray: Codable, Hashable, Identifiable, Sendable {
                 rearPickPoint: String? = nil, fixations: [String] = [], motors: Int? = nil,
                 siteAngle: Double? = nil, azimuth: Double? = nil, bottomElevation: String? = nil,
                 totalWeight: String? = nil, frontMotorLoad: String? = nil, rearMotorLoad: String? = nil,
-                warnings: [String] = [], elements: [Enclosure]) {
+                linkMode: String? = nil, warnings: [String] = [], elements: [Enclosure]) {
         self.id = id
         self.name = name
         self.group = group
@@ -94,6 +96,7 @@ public struct LineArray: Codable, Hashable, Identifiable, Sendable {
         self.totalWeight = totalWeight
         self.frontMotorLoad = frontMotorLoad
         self.rearMotorLoad = rearMotorLoad
+        self.linkMode = linkMode
         self.warnings = warnings
         self.elements = elements
     }
@@ -115,9 +118,13 @@ public struct Enclosure: Codable, Hashable, Identifiable, Sendable {
     public var panflex: String?
     /// Rigging setting as printed, when it is not a plain angle.
     public var pin: String?
+    /// Amplifier (or processor) output driving this box, as the design file names it.
+    /// Neighbouring boxes with the same value share the channel: they are jumpered together.
+    public var amp: String?
 
     public init(label: String, model: String, splay: Double? = nil, site: Double? = nil,
-                topZ: String? = nil, bottomZ: String? = nil, panflex: String? = nil, pin: String? = nil) {
+                topZ: String? = nil, bottomZ: String? = nil, panflex: String? = nil, pin: String? = nil,
+                amp: String? = nil) {
         self.label = label
         self.model = model
         self.splay = splay
@@ -126,13 +133,15 @@ public struct Enclosure: Codable, Hashable, Identifiable, Sendable {
         self.bottomZ = bottomZ
         self.panflex = panflex
         self.pin = pin
+        self.amp = amp
     }
 
     /// What the rigger sets on the box: the pin label if known, else the angle, else a dash.
     public var pinLabel: String { pin ?? splay.map(Self.formatAngle) ?? "–" }
 
     public static func formatAngle(_ value: Double) -> String {
-        (value.rounded() == value ? String(format: "%.0f", value) : String(format: "%g", value)) + "°"
+        let value = value == 0 ? 0 : value      // no "-0°"
+        return (value.rounded() == value ? String(format: "%.0f", value) : String(format: "%g", value)) + "°"
     }
 }
 
@@ -166,9 +175,112 @@ public extension LineArray {
     }
 
     var hasAngles: Bool { elements.contains { $0.splay != nil || $0.pin != nil } }
+
+    /// Runs of neighbouring boxes on the same amp channel (two or more boxes each):
+    /// the boxes in a run are jumpered together.
+    var linkRuns: [ClosedRange<Int>] {
+        var runs: [ClosedRange<Int>] = []
+        var start = 0
+        for i in elements.indices {
+            let next = i + 1
+            if next < elements.count, let amp = elements[i].amp, elements[next].amp == amp { continue }
+            if i > start { runs.append(start...i) }
+            start = next
+        }
+        return runs
+    }
+
+    /// True when box `index` is jumpered to the box below it.
+    func jumperedToNext(_ index: Int) -> Bool {
+        linkRuns.contains { $0.contains(index) && $0.upperBound != index }
+    }
+
+    var hasAmpData: Bool { elements.contains { $0.amp != nil } }
+}
+
+/// What the app shows lengths and weights in, whatever the design file used.
+public enum UnitSystem: String, CaseIterable, Codable, Sendable {
+    case metric, imperial
+
+    /// The phone's own preference.
+    public static var preferred: UnitSystem {
+        Locale.current.measurementSystem == .metric ? .metric : .imperial
+    }
 }
 
 public enum Units {
+    static let metresPerFoot = 0.3048
+    static let kilogramsPerPound = 0.45359237
+
+    /// Metres from a length printed in the design's unit ("m", "ft", or Soundvision's
+    /// "ft.in", where 19.07 means 19 ft 7 in).
+    public static func metres(_ raw: String?, unit: String) -> Double? {
+        guard let raw = raw?.trimmingCharacters(in: .whitespaces), !raw.isEmpty else { return nil }
+        let value = raw.components(separatedBy: " ").first ?? raw
+        switch unit {
+        case "ft.in":
+            let negative = value.hasPrefix("-")
+            let parts = value.trimmingCharacters(in: CharacterSet(charactersIn: "-")).split(separator: ".", maxSplits: 1)
+            guard let feet = parts.first.flatMap({ Double($0) }) else { return nil }
+            let inches = parts.count > 1 ? (Double(parts[1]) ?? 0) : 0
+            let m = (feet + inches / 12) * metresPerFoot
+            return negative ? -m : m
+        case "ft":
+            return Double(value).map { $0 * metresPerFoot }
+        default:
+            return Double(value)
+        }
+    }
+
+    public static func format(metres: Double, in system: UnitSystem) -> String {
+        switch system {
+        case .metric:
+            return String(format: "%.2f m", metres)
+        case .imperial:
+            let totalInches = Int((abs(metres) / metresPerFoot * 12).rounded())
+            return (metres < 0 ? "-" : "") + "\(totalInches / 12)′ \(totalInches % 12)″"
+        }
+    }
+
+    /// A printed length shown in the chosen system.
+    public static func length(_ raw: String?, unit: String, in system: UnitSystem) -> String? {
+        metres(raw, unit: unit).map { format(metres: $0, in: system) }
+    }
+
+    /// Kilograms from a printed weight with its unit, e.g. "462.64 lb" or "969.9 kg".
+    public static func kilograms(_ raw: String?) -> Double? {
+        guard let raw = raw?.trimmingCharacters(in: .whitespaces), !raw.isEmpty else { return nil }
+        let parts = raw.split(separator: " ")
+        guard let value = parts.first.flatMap({ Double($0.replacingOccurrences(of: ",", with: "")) }) else { return nil }
+        let unit = parts.count > 1 ? parts[1].lowercased() : "kg"
+        return unit.hasPrefix("lb") ? value * kilogramsPerPound : value
+    }
+
+    /// A printed weight shown in the chosen system. A weight already in that system keeps its printed value.
+    public static func weight(_ raw: String?, in system: UnitSystem) -> String? {
+        guard let raw, let kg = kilograms(raw) else { return raw }
+        let printedInPounds = raw.lowercased().contains("lb")
+        switch system {
+        case .metric: return printedInPounds ? String(format: "%.1f kg", kg) : raw
+        case .imperial: return printedInPounds ? raw : String(format: "%.1f lb", kg / kilogramsPerPound)
+        }
+    }
+
+    /// Converts the coordinates inside "(x, y, z)" in a label like "front (4.50, -24.00, 25.00)"
+    /// and names the unit after them.
+    public static func coordinates(_ text: String?, unit: String, in system: UnitSystem) -> String? {
+        guard let text, let open = text.firstIndex(of: "("), let close = text.lastIndex(of: ")"), open < close else { return text }
+        let inner = text[text.index(after: open)..<close]
+        let values = inner.split(separator: ",").map { metres(String($0).trimmingCharacters(in: .whitespaces), unit: unit == "ft.in" ? "ft" : unit) }
+        guard !values.isEmpty, values.allSatisfy({ $0 != nil }) else { return text }
+        let converted = values.map { m -> String in
+            system == .metric ? String(format: "%.2f", m!) : String(format: "%.2f", m! / metresPerFoot)
+        }
+        return String(text[..<open]) + "(" + converted.joined(separator: ", ") + (system == .metric ? " m)" : " ft)")
+            + String(text[text.index(after: close)...])
+    }
+
+
     /// "19.07" in ft.in means 19 ft 7 in. Metres pass through with "m".
     public static func length(_ raw: String?, unit: String) -> String? {
         guard let raw = raw?.trimmingCharacters(in: .whitespaces), !raw.isEmpty else { return nil }
