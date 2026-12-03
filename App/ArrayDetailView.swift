@@ -8,7 +8,7 @@ struct ArrayDetailView: View {
 
     var body: some View {
         List {
-            if array.elements.count > 1 || array.frame != nil {
+            if (array.elements.count > 1 || array.frame != nil) && array.elements.allSatisfy({ $0.site != nil }) {
                 Section {
                     ArrayDiagram(array: array)
                         .frame(height: 340)
@@ -106,7 +106,7 @@ struct ArrayDiagram: View {
                 var line = Path(); line.move(to: CGPoint(x: pick.x, y: 0)); line.addLine(to: pick)
                 ctx.stroke(line, with: .color(.primary), lineWidth: 1.5)
                 ctx.fill(Path(ellipseIn: CGRect(x: pick.x - 4, y: pick.y - 4, width: 8, height: 8)), with: .color(.primary))
-                if let hole = array.pickPoint {
+                if let hole = array.pickPoint, hole.count <= 8 {
                     ctx.draw(ctx.resolve(Text("pick \(hole)").font(.caption2.weight(.semibold))),
                              at: CGPoint(x: pick.x + 6, y: 10), anchor: .leading)
                 }

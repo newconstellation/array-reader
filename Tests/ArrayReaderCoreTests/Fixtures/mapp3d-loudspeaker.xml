@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Loudspeakers>
+    <FlownLSArray>
+        <Name>DELAY L LYON</Name>
+        <BottomBoxAngle>14</BottomBoxAngle>
+        <ReferencePoint>Front</ReferencePoint>
+        <X>154.7</X>
+        <Y>-25.5</Y>
+        <Z>20</Z>
+        <RollAngle>0</RollAngle>
+        <TiltAngle>4</TiltAngle>
+        <ToeAngle>5</ToeAngle>
+        <LayerName>A DEL LYON</LayerName>
+        <isGrouped>false</isGrouped>
+        <gUID>{90f3bb9a-c688-410e-9a0a-f9c59b945c35}</gUID>
+        <ecTotal_100>103.2</ecTotal_100>
+        <ecTotal_115>89.6</ecTotal_115>
+        <ecTotal_230>44.8</ecTotal_230>
+        <Factor_Of_Safety>1</Factor_Of_Safety>
+        <Pick_Up_Point>3</Pick_Up_Point>
+        <CenterLine>On</CenterLine>
+        <Solo>On</Solo>
+        <isVisible>1</isVisible>
+        <SectionPlane></SectionPlane>
+        <Notes></Notes>
+        <AnchorPoint>0</AnchorPoint>
+        <FlownLSElement>
+            <Name>MTG-LYON-Forward</Name>
+            <ProcessorName></ProcessorName>
+            <CenterLine>Off</CenterLine>
+            <SplayAngle>0</SplayAngle>
+            <OutputChannelName></OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>LYON-M</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>0</SplayAngle>
+            <OutputChannelName>Delays 1-2 LYON</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>LYON-M</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>1</SplayAngle>
+            <OutputChannelName>Delays 1-2 LYON</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>LYON-M</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>1</SplayAngle>
+            <OutputChannelName>Delays 3-4 LYON</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>LYON-M</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>1.5</SplayAngle>
+            <OutputChannelName>Delays 3-4 LYON</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>LYON-M</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>1.5</SplayAngle>
+            <OutputChannelName>Delays 5-6 LYOM</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>LYON-M</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>2</SplayAngle>
+            <OutputChannelName>Delays 5-6 LYOM</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>LYON-W</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>3</SplayAngle>
+            <OutputChannelName>Delays 7-8 LYON</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>LYON-W</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>4</SplayAngle>
+            <OutputChannelName>Delays 7-8 LYON</OutputChannelName>
+        </FlownLSElement>
+    </FlownLSArray>
+    <FlownLSArray>
+        <Name>MAIN L PAN</Name>
+        <BottomBoxAngle>13.5</BottomBoxAngle>
+        <ReferencePoint>Front</ReferencePoint>
+        <X>4.5</X>
+        <Y>-24</Y>
+        <Z>25</Z>
+        <RollAngle>0</RollAngle>
+        <TiltAngle>5</TiltAngle>
+        <ToeAngle>0</ToeAngle>
+        <LayerName>Mains PANTHER</LayerName>
+        <isGrouped>false</isGrouped>
+        <gUID>{0e4366b2-7180-446b-9473-604baa36808f}</gUID>
+        <ecTotal_100>0</ecTotal_100>
+        <ecTotal_115>0</ecTotal_115>
+        <ecTotal_230>38.24</ecTotal_230>
+        <Factor_Of_Safety>1</Factor_Of_Safety>
+        <Pick_Up_Point>3</Pick_Up_Point>
+        <CenterLine>On</CenterLine>
+        <Solo>On</Solo>
+        <isVisible>1</isVisible>
+        <SectionPlane></SectionPlane>
+        <Notes></Notes>
+        <AnchorPoint>0</AnchorPoint>
+        <FlownLSElement>
+            <Name>MG-PANTHER-Forward</Name>
+            <ProcessorName></ProcessorName>
+            <CenterLine>Off</CenterLine>
+            <SplayAngle>0</SplayAngle>
+            <OutputChannelName></OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>PANTHER-L</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>0</SplayAngle>
+            <OutputChannelName>PAN 1-2</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>PANTHER-L</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>1</SplayAngle>
+            <OutputChannelName>PAN 1-2</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>PANTHER-L</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>1</SplayAngle>
+            <OutputChannelName>PAN 3-4</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>PANTHER-L</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>1</SplayAngle>
+            <OutputChannelName>PAN 3-4</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>PANTHER-L</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>1.5</SplayAngle>
+            <OutputChannelName>PAN 5-6</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>PANTHER-L</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>2</SplayAngle>
+            <OutputChannelName>PAN 5-6</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>PANTHER-W</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>3</SplayAngle>
+            <OutputChannelName>PAN 7-8</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>PANTHER-W</Name>
+            <ProcessorName>GALAXY 816 1</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>4</SplayAngle>
+            <OutputChannelName>PAN 7-8</OutputChannelName>
+        </FlownLSElement>
+    </FlownLSArray>
+    <FlownLSArray>
+        <Name>LF GRD L</Name>
+        <BottomBoxAngle>0</BottomBoxAngle>
+        <ReferencePoint>Front</ReferencePoint>
+        <X>-2.5</X>
+        <Y>-24</Y>
+        <Z>23.5</Z>
+        <RollAngle>0</RollAngle>
+        <TiltAngle>0</TiltAngle>
+        <ToeAngle>0</ToeAngle>
+        <LayerName>D LF Hybrid</LayerName>
+        <isGrouped>false</isGrouped>
+        <gUID>{a3505d6d-b1af-47a0-a539-a6723c9d0954}</gUID>
+        <ecTotal_100>0</ecTotal_100>
+        <ecTotal_115>0</ecTotal_115>
+        <ecTotal_230>31.5</ecTotal_230>
+        <Factor_Of_Safety>1</Factor_Of_Safety>
+        <Pick_Up_Point>3</Pick_Up_Point>
+        <CenterLine>On</CenterLine>
+        <Solo>On</Solo>
+        <isVisible>1</isVisible>
+        <SectionPlane></SectionPlane>
+        <Notes></Notes>
+        <AnchorPoint>0</AnchorPoint>
+        <FlownLSElement>
+            <Name>MTG-1100</Name>
+            <ProcessorName></ProcessorName>
+            <CenterLine>Off</CenterLine>
+            <SplayAngle>0</SplayAngle>
+            <OutputChannelName></OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>1100-LFC front facing</Name>
+            <ProcessorName>6o6</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>0</SplayAngle>
+            <OutputChannelName>GRD +</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>1100-LFC rear facing</Name>
+            <ProcessorName>6o6</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>0</SplayAngle>
+            <OutputChannelName>GRD -</OutputChannelName>
+        </FlownLSElement>
+        <FlownLSElement>
+            <Name>1100-LFC front facing</Name>
+            <ProcessorName>6o6</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>0</SplayAngle>
+            <OutputChannelName>GRD +</OutputChannelName>
+        </FlownLSElement>
+    </FlownLSArray>
+    <PointSourceLSArray>
+        <Name>FF L JM1P</Name>
+        <TopSplayAngle>-80</TopSplayAngle>
+        <ReferencePoint>Front</ReferencePoint>
+        <X>5.18252</X>
+        <Y>-16.3268</Y>
+        <Z>8</Z>
+        <RollAngle>0</RollAngle>
+        <TiltAngle>0</TiltAngle>
+        <ToeAngle>-5</ToeAngle>
+        <RefLs>1</RefLs>
+        <LayerName>A FF JM1P</LayerName>
+        <isGrouped>false</isGrouped>
+        <gUID>{85b8c69d-0126-4418-9e81-287a8345604b}</gUID>
+        <ecTotal_100>26.25</ecTotal_100>
+        <ecTotal_115>22.75</ecTotal_115>
+        <ecTotal_230>12.5</ecTotal_230>
+        <CenterLine>On</CenterLine>
+        <Solo>On</Solo>
+        <SpeakerIndex>0</SpeakerIndex>
+        <isVisible>0</isVisible>
+        <Notes></Notes>
+        <AnchorPoint>0</AnchorPoint>
+        <PointSourceLSElement>
+            <Name>JM-1P</Name>
+            <ProcessorName>Subs</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>0</SplayAngle>
+            <OutputChannelName>JM1P FF</OutputChannelName>
+        </PointSourceLSElement>
+        <PointSourceLSElement>
+            <Name>JM-1P</Name>
+            <ProcessorName>Subs</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>-20</SplayAngle>
+            <OutputChannelName>JM1P FF</OutputChannelName>
+        </PointSourceLSElement>
+        <PointSourceLSElement>
+            <Name>JM-1P</Name>
+            <ProcessorName>Subs</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>-20</SplayAngle>
+            <OutputChannelName>JM1P FF</OutputChannelName>
+        </PointSourceLSElement>
+        <PointSourceLSElement>
+            <Name>JM-1P</Name>
+            <ProcessorName>Subs</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>-20</SplayAngle>
+            <OutputChannelName>JM1P FF</OutputChannelName>
+        </PointSourceLSElement>
+        <PointSourceLSElement>
+            <Name>JM-1P</Name>
+            <ProcessorName>Subs</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>-20</SplayAngle>
+            <OutputChannelName>JM1P FF</OutputChannelName>
+        </PointSourceLSElement>
+    </PointSourceLSArray>
+    <IndividualLS>
+        <Name>SF R X80</Name>
+        <X>1</X>
+        <Y>21</Y>
+        <Z>8</Z>
+        <RollAngle>0</RollAngle>
+        <TiltAngle>2</TiltAngle>
+        <ToeAngle>68</ToeAngle>
+        <LayerName>B FF X80</LayerName>
+        <isGrouped>false</isGrouped>
+        <gUID>{cf2aaac2-3105-4354-92b8-f0ac4556554e}</gUID>
+        <ecTotal_100>0</ecTotal_100>
+        <ecTotal_115>0</ecTotal_115>
+        <ecTotal_230>5.2</ecTotal_230>
+        <CenterLine>On</CenterLine>
+        <Solo>On</Solo>
+        <Inverted>true</Inverted>
+        <isVisible>1</isVisible>
+        <Notes></Notes>
+        <AnchorPoint>0</AnchorPoint>
+        <IndividualLSElement>
+            <Name>ULTRA-X80 (95 x 40)</Name>
+            <ProcessorName>6o6</ProcessorName>
+            <CenterLine>On</CenterLine>
+            <SplayAngle>0</SplayAngle>
+            <OutputChannelName>SF X80</OutputChannelName>
+        </IndividualLSElement>
+    </IndividualLS>
+</Loudspeakers>

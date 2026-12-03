@@ -1,0 +1,235 @@
+MAPP 3D
+Sample Show
+
+Loudspeaker System Name:                               DELAY L LYON
+
+
+Position and weight
+
+                 Rear Point (ft)                               Front Point (ft)
+     X                 Y               Z             X                Y                Z
+   151.47           -25.78           20.23         154.70          -25.50            20.00
+
+              Rear Load: 992.64 lb                          Front Load: 774.35 lb
+
+                  Rotation (°)
+   x (Roll)        y (Tilt)          z (Pan)                   Total Weight:
+     0.00            4.00             5.00                              1767.00 lb
+
+Distance to Base (Lowest point):                                           9.99 ft
+
+Array Dimensions (Bounding Box)
+
+        Array depth                      Array width                   Array height
+          3.73 ft                          3.18 ft                       10.41 ft
+
+Notes
+Array Elements                                DELAY L LYON
+
+                 Grid tilt: 4.00 Down                        Total splay: 14.00
+
+ ID             Model                   Splay Angle   Element Tilt      Element Face
+           MTG-LYON-Forward                 0.00          4.00
+  1            LYON-M                       0.00          4.00              Front
+  2            LYON-M                       1.00          5.00              Front
+  3            LYON-M                       1.00          6.00              Front
+  4            LYON-M                       1.50          7.50              Front
+  5            LYON-M                       1.50          9.00              Front
+  6            LYON-M                       2.00         11.00              Front
+  7            LYON-W                       3.00         14.00              Front
+  8            LYON-W                       4.00         18.00              Front
+
+
+Processing Patch                              DELAY L LYON
+
+ ID             Model                      Processor Name             Output Channel
+           MTG-LYON-Forward
+  1            LYON-M                      GALAXY 816 1              Delays 1-2 LYON
+  2            LYON-M                      GALAXY 816 1              Delays 1-2 LYON
+  3            LYON-M                      GALAXY 816 1              Delays 3-4 LYON
+  4            LYON-M                      GALAXY 816 1              Delays 3-4 LYON
+  5            LYON-M                      GALAXY 816 1              Delays 5-6 LYOM
+  6            LYON-M                      GALAXY 816 1              Delays 5-6 LYOM
+  7            LYON-W                      GALAXY 816 1              Delays 7-8 LYON
+  8            LYON-W                      GALAXY 816 1              Delays 7-8 LYON
+
+Loudspeaker System Name:                         FF CNTR L1 X40
+
+Position and weight
+
+                 Position (ft)                            Rotation (°)
+       X              Y           Z        x (Roll)         y (Tilt)          z (Pan)
+      3.00          -6.00        6.00        0.00            4.00              0.00
+
+Reference point:                                         Total Weight:
+Front of Loudspeaker                                               52.00 lb
+
+
+Notes
+
+
+
+
+Processing Patch                           FF CNTR L1 X40
+
+ ID                Model                Processor Name            Output Channel
+  1          ULTRA-X40 (110 x 50)             6o6                 FF CNTR X40
+
+Loudspeaker System Name:                         FF OUTER L1 X80
+
+Position and weight
+
+                Position (ft)                               Rotation (°)
+       X             Y              Z        x (Roll)         y (Tilt)      z (Pan)
+      3.00        -18.00           8.00        0.00            2.00          8.00
+
+Reference point:                                           Total Weight:
+Front of Loudspeaker                                                130.00 lb
+
+
+Notes
+
+
+
+
+Processing Patch                            FF OUTER L1 X80
+
+ ID               Model                   Processor Name            Output Channel
+             ULTRA-X80 (95 x 40)                6o6                    SF X80
+
+Loudspeaker System Name:                                      LF EF T0 L 2
+
+
+Position and weight
+
+                 Rear Point (ft)                               Front Point (ft)
+      X                Y               Z             X                Y               Z
+    -12.75          -28.50            2.10         -10.00          -28.50            2.10
+
+              Rear Load: 233.79 lb                          Front Load: 246.21 lb
+
+                  Rotation (°)
+   x (Roll)        y (Tilt)          z (Pan)                   Total Weight:
+     0.00            0.00             0.00                              480.00 lb
+
+Distance to Base (Lowest point):                                           0.17 ft
+
+
+Array Dimensions (Bounding Box)
+
+        Array depth                      Array width                   Array height
+          2.75 ft                          4.42 ft                        2.09 ft
+
+Notes
+Array Elements                               LF EF T0 L 2
+
+                   Grid tilt: 0.00                         Total splay: 0.00
+
+ ID               Model              Splay Angle   Element Tilt     Element Face
+                MTG-1100                 0.00         0.00
+  1        1100-LFC front facing         0.00         0.00              Front
+
+Processing Patch                             LF EF T0 L 2
+
+ ID               Model                 Processor Name            Output Channel
+                MTG-1100
+  1        1100-LFC front facing             6o6                     EF6-T3
+
+Loudspeaker System Name:                                              LF GRD L
+
+
+Position and weight
+
+                 Rear Point (ft)                                  Front Point (ft)
+      X                Y               Z                 X               Y                 Z
+    -5.25           -24.00           23.50             -2.50          -24.00             23.50
+
+              Rear Load: 509.89 lb                             Front Load: 540.11 lb
+
+                  Rotation (°)
+   x (Roll)        y (Tilt)          z (Pan)                      Total Weight:
+     0.00            0.00             0.00                                 1050.00 lb
+
+Distance to Base (Lowest point):                                              18.16 ft
+
+
+Array Dimensions (Bounding Box)
+
+        Array depth                      Array width                      Array height
+          2.75 ft                          4.42 ft                           5.51 ft
+
+
+Notes
+Array Elements                                LF GRD L
+
+                   Grid tilt: 0.00                         Total splay: 0.00
+
+ ID               Model              Splay Angle   Element Tilt     Element Face
+                MTG-1100                 0.00         0.00
+  1        1100-LFC front facing         0.00         0.00              Front
+  2        1100-LFC rear facing          0.00         0.00              Rear
+  3        1100-LFC front facing         0.00         0.00              Front
+
+
+Processing Patch                               LF GRD L
+
+ ID               Model                 Processor Name            Output Channel
+                MTG-1100
+  1        1100-LFC front facing             6o6                     GRD +
+  2        1100-LFC rear facing              6o6                     GRD -
+  3        1100-LFC front facing             6o6                     GRD +
+
+Loudspeaker System Name:                                        MAIN L PAN
+
+
+Position and weight
+
+                 Rear Point (ft)                                 Front Point (ft)
+      X                Y               Z                X               Y                 Z
+     0.93           -24.00           25.31             4.50          -24.00             25.00
+
+              Rear Load: 732.22 lb                            Front Load: 677.78 lb
+
+                  Rotation (°)
+   x (Roll)        y (Tilt)          z (Pan)                     Total Weight:
+     0.00            5.00             0.00                                1410.00 lb
+
+Distance to Base (Lowest point):                                             14.20 ft
+
+
+Array Dimensions (Bounding Box)
+
+        Array depth                      Array width                     Array height
+          3.98 ft                          2.95 ft                         11.23 ft
+
+
+Notes
+Array Elements                                  MAIN L PAN
+
+                 Grid tilt: 5.00 Down                        Total splay: 13.50
+
+ ID            Model                    Splay Angle   Element Tilt     Element Face
+         MG-PANTHER-Forward                 0.00          5.00
+  1          PANTHER-L                      0.00          5.00             Front
+  2          PANTHER-L                      1.00          6.00             Front
+  3          PANTHER-L                      1.00          7.00             Front
+  4          PANTHER-L                      1.00          8.00             Front
+  5          PANTHER-L                      1.50          9.50             Front
+  6          PANTHER-L                      2.00         11.50             Front
+  7         PANTHER-W                       3.00         14.50             Front
+  8         PANTHER-W                       4.00         18.50             Front
+
+
+Processing Patch                                MAIN L PAN
+
+ ID             Model                      Processor Name            Output Channel
+          MG-PANTHER-Forward
+  1           PANTHER-L                    GALAXY 816 1                 PAN 1-2
+  2           PANTHER-L                    GALAXY 816 1                 PAN 1-2
+  3           PANTHER-L                    GALAXY 816 1                 PAN 3-4
+  4           PANTHER-L                    GALAXY 816 1                 PAN 3-4
+  5           PANTHER-L                    GALAXY 816 1                 PAN 5-6
+  6           PANTHER-L                    GALAXY 816 1                 PAN 5-6
+  7          PANTHER-W                     GALAXY 816 1                 PAN 7-8
+  8          PANTHER-W                     GALAXY 816 1                 PAN 7-8
+
