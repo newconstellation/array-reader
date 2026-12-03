@@ -35,9 +35,8 @@ struct ArrayDetailView: View {
                     ForEach(array.warnings, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
                 }
             }
-            Section(array.hasAngles ? "Boxes, top to bottom: set angle" : "Boxes") {
-                let absolute = array.absoluteAngles
-                ForEach(Array(array.elements.enumerated()), id: \.element.id) { i, box in
+            Section(array.elements.contains { $0.splay != nil } ? "Boxes, top to bottom: set angle" : "Boxes") {
+                ForEach(array.elements) { box in
                     Button { toggle(box.label) } label: {
                         HStack {
                             Image(systemName: checked.contains(box.label) ? "checkmark.circle.fill" : "circle")
@@ -50,11 +49,15 @@ struct ArrayDetailView: View {
                             Spacer()
                             VStack(alignment: .trailing) {
                                 if array.hasAngles {
-                                    Text(box.pinLabel).font(.title3.weight(.semibold)).monospacedDigit()
+                                    Text(box.pinLabel)
+                                        .font(box.pin == nil ? .title3.weight(.semibold) : .subheadline.weight(.semibold))
+                                        .monospacedDigit()
                                 }
-                                Text("aim \(Enclosure.formatAngle(absolute[i]))")
-                                    .font(array.hasAngles ? .caption : .body)
-                                    .foregroundStyle(array.hasAngles ? .secondary : .primary)
+                                if let site = box.site {
+                                    Text("aim \(Enclosure.formatAngle(site))")
+                                        .font(array.hasAngles ? .caption : .body)
+                                        .foregroundStyle(array.hasAngles ? .secondary : .primary)
+                                }
                             }
                         }
                     }

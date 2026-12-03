@@ -165,7 +165,7 @@ public extension LineArray {
         return groups.map { "\($0.1) × \($0.0)" }.joined(separator: " + ")
     }
 
-    var hasAngles: Bool { elements.contains { $0.splay != nil } }
+    var hasAngles: Bool { elements.contains { $0.splay != nil || $0.pin != nil } }
 }
 
 public enum Units {
