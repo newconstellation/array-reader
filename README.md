@@ -8,6 +8,8 @@ Independent tool, not affiliated with any loudspeaker manufacturer.
 ## Status
 - **Soundvision report PDF**: supported. Reads groups (nested), each source's bumper and setting, pick-up hole, fixations, motors, site/azimuth, weights, motor loads, mechanical warnings, and the per-box table (angle, site, top/bottom Z, Panflex). Checked against a Soundvision 2026.4 report.
 - Native Soundvision project (.xmlp), .xmlc and Network Manager (.nwm) files are encrypted, so the app asks for the exported report instead.
+- **Clair Bros Canvas speaker report PDF**: supported. Reads every array on the page (they sit side by side), each box's model and splay, the rigging mode (compression / hard pin), slider, top angle and trim, bottom angle and trim, front/rear pick and loads, and the circuits: a CKT number drives the boxes it sits level with, and NFC is shown beside it. Canvas project files (.can) can't be read, so the app asks for the report.
+- **Martin Audio DISPLAY rigging report PDF**: supported. Reads the box types and splays, design aim, bottom angle, mounting method, lift point and its height, total mass and front/rear loads. Checked against a WPL report.
 - **MAPP 3D project (.mapp)**: supported. The project is a ZIP of XML, so the app reads it directly: layers, grid, tilt, pan, and each element's splay and tilt (line arrays, point-source arrays and single loudspeakers).
 - **MAPP 3D Loudspeaker System Report PDF**: supported. Adds front/rear pick-up loads, total weight and distance to base, which the project file doesn't store.
 - **d&b ArrayCalc project (.dbpr) and ArrayCalc Viewer file (.dbev)**: supported. Both are plain SQLite databases, read directly: line arrays with frame, frame angle, front/rear/single-point pick holes and loads, per-cabinet splay and aim; point sources and sub arrays with each cabinet's tilt/pan. Left/right pairs show as "Name" and "Name (mirror)".
@@ -20,7 +22,7 @@ Independent tool, not affiliated with any loudspeaker manufacturer.
 - **Hang drawing**: subs are drawn as rectangles, line-array boxes as wedges. Grows with the number of boxes; shows the pickup bar (M-BAR, SL-Series frames, MAPP grids named …-Forward / …-Rearward) overhanging the rear in the forward position or the front in the rearward / maximum up-tilt position, and front and rear pick lines when the array hangs from two motors.
 
 ## Using it
-Soundvision: export the report as a PDF. MAPP 3D: use the .mapp project file, or the Loudspeaker System Report PDF for loads. ArrayCalc: use the .dbpr project or the .dbev Viewer file. AirDrop it to the phone and pick Array Reader in the list of apps, open it from Files, or tap Import in the app.
+Soundvision: export the report as a PDF. MAPP 3D: use the .mapp project file, or the Loudspeaker System Report PDF for loads. ArrayCalc: use the .dbpr project or the .dbev Viewer file. Clair Bros Canvas: print the speaker report to PDF. Martin Audio DISPLAY: print the rigging report to PDF. AirDrop it to the phone and pick Array Reader in the list of apps, open it from Files, or tap Import in the app.
 
 ## Build
 Requires Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
