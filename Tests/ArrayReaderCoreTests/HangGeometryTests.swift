@@ -71,4 +71,17 @@ final class HangGeometryTests: XCTestCase {
         a.frame = nil
         XCTAssertNil(HangGeometry(array: a).frame)
     }
+
+    func testSubsAreRectangles() {
+        let subs = LineArray(name: "SUB L", frame: "KS28-BUMP", siteAngle: 0,
+                             elements: (1...4).map { Enclosure(label: "#\($0)", model: "KS28", splay: 0, site: 0) })
+        let g = HangGeometry(array: subs)
+        for box in g.boxes {
+            XCTAssertTrue(box.isSub)
+            // Front and rear faces are the same height.
+            XCTAssertEqual(box.corners[3].y - box.corners[0].y, box.corners[2].y - box.corners[1].y, accuracy: 1e-9)
+            XCTAssertEqual(box.corners[3].y - box.corners[0].y, HangGeometry.subHeight, accuracy: 1e-9)
+        }
+        XCTAssertFalse(HangGeometry(array: kara).boxes[0].isSub)
+    }
 }

@@ -15,9 +15,9 @@ Independent tool, not affiliated with any loudspeaker manufacturer.
 ## In the app
 - **Projects**: every imported file is kept on the phone, newest first. Swipe to delete. Settings (gear) holds the units switch.
 - **Units**: metric or imperial, for heights, coordinates and weights, whatever the design file used. Angles never change.
-- **Amp channels and jumpers**: each box shows the amp channel (ArrayCalc: amp name, model, channel A–D) or processor output (MAPP 3D) feeding it. Neighbouring boxes on the same channel are jumpered: the box list says "Link 2: jumper to #4" and the drawing brackets them. Soundvision reports carry no amp data.
+- **Amp channels and jumpers**: each box shows the amp channel (ArrayCalc: amp name, model, channel A–D) or processor output (MAPP 3D) feeding it. Neighbouring boxes on the same channel are jumpered: the box list says "Link 2: jumper to #4" and the drawing brackets them. Soundvision reports carry no amp data, so links and amp channels can be set by hand: tap the circles beside the boxes to pick them, then Link, Unlink or Amp…. Hand-set values are saved with the project and marked with a pencil.
 - **Link mode**: tension or compression, for ArrayCalc SL-Series arrays.
-- **Hang drawing**: grows with the number of boxes; shows the pickup bar (M-BAR, SL-Series frames, MAPP grids named …-Forward / …-Rearward) overhanging the rear in the forward position or the front in the rearward / maximum up-tilt position, and front and rear pick lines when the array hangs from two motors.
+- **Hang drawing**: subs are drawn as rectangles, line-array boxes as wedges. Grows with the number of boxes; shows the pickup bar (M-BAR, SL-Series frames, MAPP grids named …-Forward / …-Rearward) overhanging the rear in the forward position or the front in the rearward / maximum up-tilt position, and front and rear pick lines when the array hangs from two motors.
 
 ## Using it
 Soundvision: export the report as a PDF. MAPP 3D: use the .mapp project file, or the Loudspeaker System Report PDF for loads. ArrayCalc: use the .dbpr project or the .dbev Viewer file. AirDrop it to the phone and pick Array Reader in the list of apps, open it from Files, or tap Import in the app.

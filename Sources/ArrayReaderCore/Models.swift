@@ -121,6 +121,11 @@ public struct Enclosure: Codable, Hashable, Identifiable, Sendable {
     /// Amplifier (or processor) output driving this box, as the design file names it.
     /// Neighbouring boxes with the same value share the channel: they are jumpered together.
     public var amp: String?
+    /// True when the amp channel was typed in on the phone rather than read from the file.
+    public var ampSetByHand: Bool?
+    /// Jumper group set by hand on the phone. When present it decides the linking:
+    /// neighbouring boxes with the same number are jumpered, whatever the amp channel says.
+    public var link: Int?
 
     public init(label: String, model: String, splay: Double? = nil, site: Double? = nil,
                 topZ: String? = nil, bottomZ: String? = nil, panflex: String? = nil, pin: String? = nil,
@@ -134,6 +139,17 @@ public struct Enclosure: Codable, Hashable, Identifiable, Sendable {
         self.panflex = panflex
         self.pin = pin
         self.amp = amp
+    }
+
+    /// Subwoofers, drawn as plain rectangles rather than line-array wedges.
+    public var isSub: Bool { Self.isSub(model: model) }
+
+    public static func isSub(model: String) -> Bool {
+        let m = model.lowercased()
+        if ["sub", "lfc", "infra", "usw"].contains(where: { m.contains($0) }) { return true }
+        // L-Acoustics KS28 / KS21 / SB28 / SB18 / SB15 / SB10 / SB6, Meyer 600-HP / 700-HP / 900-HP,
+        // Martin SXH / SXC.
+        return m.range(of: #"^(ks|sb)\s?\d|^\d{3}-hp\b|^sx[hc]\d"#, options: .regularExpression) != nil
     }
 
     /// What the rigger sets on the box: the pin label if known, else the angle, else a dash.
@@ -176,14 +192,19 @@ public extension LineArray {
 
     var hasAngles: Bool { elements.contains { $0.splay != nil || $0.pin != nil } }
 
-    /// Runs of neighbouring boxes on the same amp channel (two or more boxes each):
-    /// the boxes in a run are jumpered together.
+    /// Runs of neighbouring boxes on the same amp channel, or put in the same jumper
+    /// group by hand (two or more boxes each): the boxes in a run are jumpered together.
     var linkRuns: [ClosedRange<Int>] {
+        func key(_ i: Int) -> String? {
+            let box = elements[i]
+            if let link = box.link { return "link \(link)" }
+            return box.amp.map { "amp \($0)" }
+        }
         var runs: [ClosedRange<Int>] = []
         var start = 0
         for i in elements.indices {
             let next = i + 1
-            if next < elements.count, let amp = elements[i].amp, elements[next].amp == amp { continue }
+            if next < elements.count, let k = key(i), key(next) == k { continue }
             if i > start { runs.append(start...i) }
             start = next
         }
@@ -195,7 +216,52 @@ public extension LineArray {
         linkRuns.contains { $0.contains(index) && $0.upperBound != index }
     }
 
-    var hasAmpData: Bool { elements.contains { $0.amp != nil } }
+    var hasAmpData: Bool { elements.contains { $0.amp != nil || $0.link != nil } }
+
+    // MARK: Editing on the phone (Soundvision reports carry no amp or link data)
+
+    /// True when the boxes are two or more neighbours, so they can be jumpered.
+    static func canLink(_ indices: Set<Int>) -> Bool {
+        guard indices.count >= 2, let lo = indices.min(), let hi = indices.max() else { return false }
+        return hi - lo + 1 == indices.count
+    }
+
+    /// Jumpers neighbouring boxes together. Returns false (and changes nothing) unless they're neighbours.
+    @discardableResult
+    mutating func link(_ indices: Set<Int>) -> Bool {
+        guard Self.canLink(indices) else { return false }
+        let group = nextLinkGroup()
+        for i in indices where elements.indices.contains(i) { elements[i].link = group }
+        return true
+    }
+
+    /// Takes the boxes out of any run, including one implied by a shared amp channel.
+    mutating func unlink(_ indices: Set<Int>) {
+        for i in indices.sorted() where elements.indices.contains(i) { elements[i].link = nextLinkGroup() }
+    }
+
+    /// Sets (or with nil or blank text, clears) the amp channel typed in for the boxes.
+    mutating func setAmp(_ amp: String?, for indices: Set<Int>) {
+        let text = amp?.trimmingCharacters(in: .whitespacesAndNewlines)
+        for i in indices where elements.indices.contains(i) {
+            if let text, !text.isEmpty {
+                elements[i].amp = text
+                elements[i].ampSetByHand = true
+            } else {
+                elements[i].amp = nil
+                elements[i].ampSetByHand = nil
+            }
+        }
+    }
+
+    /// Drops every link set by hand, going back to the file's own linking.
+    mutating func clearHandLinks() {
+        for i in elements.indices { elements[i].link = nil }
+    }
+
+    var hasHandEdits: Bool { elements.contains { $0.link != nil || $0.ampSetByHand == true } }
+
+    private func nextLinkGroup() -> Int { (elements.compactMap(\.link).max() ?? 0) + 1 }
 }
 
 /// What the app shows lengths and weights in, whatever the design file used.

@@ -14,6 +14,8 @@ public struct HangGeometry: Sendable {
         public var rearLink: CGPoint
         /// Angle set on that link, e.g. "7.5°"; nil when the report leaves it blank.
         public var angleText: String?
+        /// Drawn as a rectangle rather than a wedge.
+        public var isSub: Bool = false
     }
 
     /// Boxes jumpered together, drawn as a bracket in front of them.
@@ -53,6 +55,7 @@ public struct HangGeometry: Sendable {
     }
 
     public static let boxHeight: CGFloat = 0.5    // height / depth of a typical line-array box
+    public static let subHeight: CGFloat = 0.75   // height / depth of a typical flown or stacked sub
     static let frameHeight: CGFloat = 0.14
     static let barHeight: CGFloat = 0.06
     static let barOverhang: CGFloat = 0.6
@@ -81,17 +84,20 @@ public struct HangGeometry: Sendable {
 
         let h = Self.boxHeight
         // Rear is narrower than the front: the faces close in by half the widest splay each.
-        let widest = max(array.elements.compactMap(\.splay).max() ?? 0, 10)
+        let widest = max(array.elements.filter { !$0.isSub }.compactMap(\.splay).max() ?? 0, 10)
         let d = tan(CGFloat(widest / 2) * .pi / 180)
-        // Built with the front on the left, mirrored at the end.
-        let local = [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: d), CGPoint(x: 1, y: h - d), CGPoint(x: 0, y: h)]
+        // Built with the front on the left, mirrored at the end. Line-array boxes are
+        // wedges; subs are plain rectangles, a little taller for their depth.
         for (box, aim) in zip(array.elements, aims) {
+            let (bh, bd) = box.isSub ? (Self.subHeight, CGFloat(0)) : (h, d)
+            let local = [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: bd), CGPoint(x: 1, y: bh - bd), CGPoint(x: 0, y: bh)]
             let corners = local.map { place($0, at: pivot, degrees: aim) }
             boxes.append(Box(label: box.label,
                              corners: corners,
-                             center: place(CGPoint(x: 0.5, y: h / 2), at: pivot, degrees: aim),
-                             rearLink: place(CGPoint(x: 0.85, y: d * 0.85), at: pivot, degrees: aim),
-                             angleText: box.splay.map(Enclosure.formatAngle)))
+                             center: place(CGPoint(x: 0.5, y: bh / 2), at: pivot, degrees: aim),
+                             rearLink: place(CGPoint(x: 0.85, y: bd * 0.85), at: pivot, degrees: aim),
+                             angleText: box.splay.map(Enclosure.formatAngle),
+                             isSub: box.isSub))
             pivot = corners[3]   // next box hangs from this one's front-bottom corner
         }
         // Mirror so the front faces right.
