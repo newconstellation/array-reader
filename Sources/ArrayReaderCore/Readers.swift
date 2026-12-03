@@ -5,6 +5,7 @@ public enum ImportError: LocalizedError, Equatable {
     case encrypted(String)
     case noArraysFound
     case unreadable(String)
+    case unrecognisedReport
 
     public var errorDescription: String? {
         switch self {
@@ -12,6 +13,8 @@ public enum ImportError: LocalizedError, Equatable {
         case .encrypted(let hint): return "This file is encrypted by the design software. \(hint)"
         case .noArraysFound: return "No arrays were found in this file."
         case .unreadable(let why): return "The file couldn't be read: \(why)"
+        case .unrecognisedReport:
+            return "This PDF doesn't look like a Soundvision or MAPP 3D report. Export the report from the design software and open that."
         }
     }
 }
@@ -27,13 +30,29 @@ public protocol DesignTextReader {
 public enum DesignReaders {
     public static let textReaders: [any DesignTextReader.Type] = [SoundvisionReportReader.self, MAPPReportReader.self]
 
+    /// How sure the best text reader is that it can read this text.
+    public static func confidence(for text: String) -> Double {
+        textReaders.map { $0.confidence(for: text) }.max() ?? 0
+    }
+
     public static func read(text: String, name: String) throws -> SystemDesign {
         let best = textReaders
             .map { ($0, $0.confidence(for: text)) }
             .filter { $0.1 > 0.2 }
             .max { $0.1 < $1.1 }
-        guard let reader = best?.0 else { throw ImportError.unsupportedFile("pdf (layout not recognised)") }
+        guard let reader = best?.0 else { throw ImportError.unrecognisedReport }
         return try reader.read(text, name: name)
+    }
+
+    /// Reads whichever of several extractions of the same PDF a reader is surest of.
+    /// Ties go to the earlier text.
+    public static func read(texts: [String], name: String) throws -> SystemDesign {
+        var best: (text: String, score: Double)?
+        for t in texts {
+            let score = confidence(for: t)
+            if score > (best?.score ?? -1) { best = (t, score) }
+        }
+        return try read(text: best?.text ?? "", name: name)
     }
 }
 

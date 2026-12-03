@@ -13,14 +13,8 @@ targets:
     sources: [App]
     dependencies:
       - package: ArrayReaderCore
-    info:
-      path: App/Info.plist
-      properties:
-        CFBundleDisplayName: Array Reader
-        UILaunchScreen: {}
-        UISupportsDocumentBrowser: true
-        LSSupportsOpeningDocumentsInPlace: true
     settings:
       base:
+        INFOPLIST_FILE: App/Info.plist   # declares the document types for "Open with" / AirDrop
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
