@@ -30,8 +30,8 @@ final class ArrayCalcReaderTests: XCTestCase {
         XCTAssertEqual(mains.group, "Line arrays")
         XCTAssertEqual(mains.deployment, .flown)
         XCTAssertEqual(mains.frame, "KSL Flying frame, angle -0.7°")
-        XCTAssertEqual(mains.pickPoint, "front hole 0 · single-point hole 18")
-        XCTAssertEqual(mains.rearPickPoint, "rear hole 25")
+        XCTAssertEqual(mains.pickPoint, "front hole 1 · single-point hole 19")   // as the ArrayCalc app shows
+        XCTAssertEqual(mains.rearPickPoint, "rear hole 26")
         XCTAssertEqual(mains.totalWeight, "969.9 kg")
         XCTAssertEqual(mains.frontMotorLoad, "288.7 kg")
         XCTAssertEqual(mains.rearMotorLoad, "681.2 kg")
