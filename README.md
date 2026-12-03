@@ -30,4 +30,6 @@ Requires Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew 
 The app's Info.plist (App/Info.plist) is checked in: it declares the .dbpr, .dbev, .mapp and PDF document types that put Array Reader in AirDrop's and the share sheet's app list.
     open ArrayReader.xcodeproj
 
+App icon: `App/Assets.xcassets/AppIcon.appiconset` (single 1024px image, iOS makes the other sizes). Its source drawing is `design/app-icon.svg`. In a hand-made Xcode project, add `App/Assets.xcassets` to the ArrayReader target and set App Icon to `AppIcon` under General > App Icons.
+
 Core parsing tests run without Xcode UI: `swift test`.
