@@ -115,9 +115,12 @@ public struct Enclosure: Codable, Hashable, Identifiable, Sendable {
     public var panflex: String?
     /// Rigging setting as printed, when it is not a plain angle.
     public var pin: String?
+    /// Rigging link mode, e.g. "compression" or "tension", when the design file sets it per box.
+    public var link: String?
 
     public init(label: String, model: String, splay: Double? = nil, site: Double? = nil,
-                topZ: String? = nil, bottomZ: String? = nil, panflex: String? = nil, pin: String? = nil) {
+                topZ: String? = nil, bottomZ: String? = nil, panflex: String? = nil, pin: String? = nil,
+                link: String? = nil) {
         self.label = label
         self.model = model
         self.splay = splay
@@ -126,6 +129,7 @@ public struct Enclosure: Codable, Hashable, Identifiable, Sendable {
         self.bottomZ = bottomZ
         self.panflex = panflex
         self.pin = pin
+        self.link = link
     }
 
     /// What the rigger sets on the box: the pin label if known, else the angle, else a dash.

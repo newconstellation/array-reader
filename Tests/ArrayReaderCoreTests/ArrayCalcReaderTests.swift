@@ -42,6 +42,16 @@ final class ArrayCalcReaderTests: XCTestCase {
         XCTAssertEqual(mains.elements.last?.model, "KSL12")
         XCTAssertEqual(mains.elements.last?.site, -63.3)
         XCTAssertEqual(mains.compositionSummary, "12 × KSL8 + 4 × KSL12")
+        XCTAssertTrue(mains.elements.allSatisfy { $0.link == nil })   // one mode for the whole array: not shown per box
+        XCTAssertEqual(mains.configuration, "flown KSL array")
+    }
+
+    func testLinkMode() {
+        // Checked against an array the user confirmed is in compression mode (all boxes 1).
+        XCTAssertEqual(ArrayCalcProjectReader.linkMode(1), "compression")
+        XCTAssertEqual(ArrayCalcProjectReader.linkMode(2), "tension")
+        XCTAssertNil(ArrayCalcProjectReader.linkMode(0))
+        XCTAssertNil(ArrayCalcProjectReader.linkMode(nil))
     }
 
     func testPointSourcesAndGround() throws {

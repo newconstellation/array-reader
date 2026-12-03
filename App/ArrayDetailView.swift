@@ -53,6 +53,10 @@ struct ArrayDetailView: View {
                                         .font(box.pin == nil ? .title3.weight(.semibold) : .subheadline.weight(.semibold))
                                         .monospacedDigit()
                                 }
+                                if let link = box.link {
+                                    Text(link).font(.caption.weight(.medium))
+                                        .foregroundStyle(link == "tension" ? .orange : .secondary)
+                                }
                                 if let site = box.site {
                                     Text("aim \(Enclosure.formatAngle(site))")
                                         .font(array.hasAngles ? .caption : .body)

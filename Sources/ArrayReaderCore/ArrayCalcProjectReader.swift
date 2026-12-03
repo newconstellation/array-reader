@@ -10,10 +10,10 @@ import SQLite3
 /// - SourceGroups: one per array. Type 1 = line array, 2 = point sources,
 ///   3 = subwoofer array, 5 = unused channels. Mounting 1 = on the ground.
 ///   A left/right pair is two rows: the first points at its mirror with NextSourceGroupId.
-/// - FlyingFrames: frame per array (Type 2 = flying frame, 4 = pullback) with
+/// - FlyingFrames: frame per array (Type 2 = flying frame, 4 = pullback or compression frame) with
 ///   front/rear/single pick-point holes (stored 0-based) and loads.
 /// - Cabinets + CabinetsAdditionalData: per box, PositionIndex order, SplayAngle,
-///   VerticalAngle (absolute aim, negative = down), HorizontalAngle.
+///   VerticalAngle (absolute aim, negative = down), HorizontalAngle, CompressionState (link mode).
 public enum ArrayCalcProjectReader {
     public static func read(fileAt url: URL, name: String) throws -> SystemDesign {
         #if canImport(SQLite3)
@@ -27,7 +27,8 @@ public enum ArrayCalcProjectReader {
         let groups = try db.rows("""
             SELECT s.SourceGroupId AS id, s.Type AS type, s.Name AS name, s.OrderIndex AS ord,
                    s.NextSourceGroupId AS next, s.Mounting AS mounting,
-                   a.System AS system, a.HorizontalAiming AS pan, a.HeightLowestEdge AS lowest
+                   a.System AS system, a.HorizontalAiming AS pan, a.HeightLowestEdge AS lowest,
+                   a.CompressionModeEnable AS compression
             FROM SourceGroups s LEFT JOIN SourceGroupsAdditionalData a USING (SourceGroupId)
             """)
         let frames = try db.rows("""
@@ -38,7 +39,8 @@ public enum ArrayCalcProjectReader {
             """)
         let cabinets = try db.rows("""
             SELECT c.SourceGroupId AS gid, c.PositionIndex AS pos, c.OrderIndex AS ord,
-                   c.HorizontalAngle AS h, c.VerticalAngle AS v, a.Name AS model, a.SplayAngle AS splay
+                   c.HorizontalAngle AS h, c.VerticalAngle AS v, a.Name AS model, a.SplayAngle AS splay,
+                   a.CompressionState AS link
             FROM Cabinets c LEFT JOIN CabinetsAdditionalData a USING (CabinetId)
             ORDER BY c.SourceGroupId, c.PositionIndex, c.OrderIndex
             """)
@@ -62,14 +64,21 @@ public enum ArrayCalcProjectReader {
             let onGround = g["mounting"]?.int == 1
             array.deployment = onGround ? .stacked : .flown
             let system = g["system"]?.text ?? ""
+            let myFrames = frames.filter { $0["gid"]?.int == gid }
+            let lowerFrame = myFrames.first(where: { $0["type"]?.int == 4 })
+            // Show the link mode per box only when the array mixes them; otherwise it's one mode for all.
+            let linkStates = Set(boxes.compactMap { $0["link"]?.int }.filter { $0 > 0 })
+            let mixedLinks = linkStates.count > 1
 
             switch type {
             case 1:
                 array.group = "Line arrays"
                 array.configuration = (onGround ? "ground-stacked" : "flown") + (system.isEmpty ? "" : " \(system) array")
+                    + (g["compression"]?.int == 1 ? ", compression mode" : "")
                 array.elements = boxes.enumerated().map { i, c in
                     Enclosure(label: "#\(i + 1)", model: c["model"]?.text ?? "?",
-                              splay: c["splay"]?.double, site: c["v"]?.double.map(round1))
+                              splay: c["splay"]?.double, site: c["v"]?.double.map(round1),
+                              link: mixedLinks ? linkMode(c["link"]?.int) : nil)
                 }
                 array.siteAngle = array.elements.first?.site
                 if let lowest = g["lowest"]?.double, !onGround { array.bottomElevation = String(format: "%.2f", lowest) }
@@ -91,11 +100,12 @@ public enum ArrayCalcProjectReader {
             }
 
             // Frame, pick points and loads.
-            let myFrames = frames.filter { $0["gid"]?.int == gid }
             if let f = myFrames.first(where: { $0["type"]?.int == 2 }) ?? myFrames.first {
                 var parts = [f["name"]?.text ?? "Frame"]
                 if let a = f["angle"]?.double { parts.append("angle \(Enclosure.formatAngle(round1(a)))") }
-                if myFrames.contains(where: { $0["type"]?.int == 4 }) { parts.append("with pullback") }
+                if let lf = lowerFrame, lf["name"]?.text != f["name"]?.text {
+                    parts.append("with \(lf["name"]?.text ?? "pullback")")
+                }
                 array.frame = parts.joined(separator: ", ")
                 let fh = f["fh"]?.double ?? -1, rh = f["rh"]?.double ?? -1, sh = f["sh"]?.double ?? -1
                 if fh >= 0 { array.pickPoint = "front hole \(hole(fh))" + (sh >= 0 ? " · single-point hole \(hole(sh))" : "") }
@@ -115,6 +125,17 @@ public enum ArrayCalcProjectReader {
         #else
         throw ImportError.unsupportedFile("dbpr (SQLite not available)")
         #endif
+    }
+
+    /// CabinetsAdditionalData.CompressionState: 1 = compression, 2 = tension, 0 = top box (no link).
+    /// An array the user confirmed as compression mode (KSL with a compression frame,
+    /// CompressionModeEnable 1) has every box at 1; ordinary flown arrays have every box at 2.
+    static func linkMode(_ state: Int?) -> String? {
+        switch state {
+        case 1: return "compression"
+        case 2: return "tension"
+        default: return nil
+        }
     }
 
     static func round1(_ v: Double) -> Double { (v * 10).rounded() / 10 }
