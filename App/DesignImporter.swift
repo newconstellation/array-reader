@@ -21,6 +21,8 @@ enum DesignImporter {
             design = try DesignReaders.read(text: PDFLayoutText.text(of: doc), name: name)
         case "txt":
             design = try DesignReaders.read(text: String(contentsOf: url, encoding: .utf8), name: name)
+        case "mapp":
+            design = try MAPPProjectReader.read(projectFile: Data(contentsOf: url, options: .mappedIfSafe), name: name)
         case "xmlp", "xmlc", "nwm":
             throw ImportError.encrypted("In Soundvision, export the report as a PDF and open that instead.")
         default:

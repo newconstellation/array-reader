@@ -25,7 +25,7 @@ public protocol DesignTextReader {
 }
 
 public enum DesignReaders {
-    public static let textReaders: [any DesignTextReader.Type] = [SoundvisionReportReader.self]
+    public static let textReaders: [any DesignTextReader.Type] = [SoundvisionReportReader.self, MAPPReportReader.self]
 
     public static func read(text: String, name: String) throws -> SystemDesign {
         let best = textReaders
