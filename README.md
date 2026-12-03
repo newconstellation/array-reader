@@ -20,12 +20,14 @@ Independent tool, not affiliated with any loudspeaker manufacturer.
 - **Hang drawing**: grows with the number of boxes; shows the pickup bar (M-BAR, SL-Series frames, MAPP grids named …-Forward / …-Rearward) overhanging the rear in the forward position or the front in the rearward / maximum up-tilt position, and front and rear pick lines when the array hangs from two motors.
 
 ## Using it
-Soundvision: export the report as a PDF. MAPP 3D: use the .mapp project file, or the Loudspeaker System Report PDF for loads. ArrayCalc: use the .dbpr project or the .dbev Viewer file. AirDrop or save it to Files, then tap Import in the app.
+Soundvision: export the report as a PDF. MAPP 3D: use the .mapp project file, or the Loudspeaker System Report PDF for loads. ArrayCalc: use the .dbpr project or the .dbev Viewer file. AirDrop it to the phone and pick Array Reader in the list of apps, open it from Files, or tap Import in the app.
 
 ## Build
 Requires Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
     xcodegen generate
+
+The app's Info.plist (App/Info.plist) is checked in: it declares the .dbpr, .dbev, .mapp and PDF document types that put Array Reader in AirDrop's and the share sheet's app list.
     open ArrayReader.xcodeproj
 
 Core parsing tests run without Xcode UI: `swift test`.

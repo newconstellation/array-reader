@@ -5,7 +5,14 @@ import ArrayReaderCore
 
 /// Picks a reader by file type.
 enum DesignImporter {
-    static let readableTypes: [UTType] = [.pdf, .json, .plainText, .data]
+    /// Matches the document types declared in Info.plist, so AirDrop and "Open with" offer the app.
+    static let readableTypes: [UTType] = [
+        .pdf,
+        UTType(importedAs: "com.dbaudio.arraycalc.dbpr"),
+        UTType(importedAs: "com.dbaudio.arraycalc.dbev"),
+        UTType(importedAs: "com.meyersound.mapp3d.project"),
+        .json, .plainText, .data,
+    ]
 
     static func load(from url: URL) throws -> SystemDesign {
         let scoped = url.startAccessingSecurityScopedResource()
@@ -18,7 +25,10 @@ enum DesignImporter {
             design = try JSONDesignReader.read(Data(contentsOf: url))
         case "pdf":
             guard let doc = PDFDocument(url: url) else { throw ImportError.unreadable("not a PDF") }
-            design = try DesignReaders.read(text: PDFLayoutText.text(of: doc), name: name)
+            // Some reports (Soundvision's) carry a broken character map, so PDFKit's text
+            // comes out empty or garbled. Read the page contents directly as well and use
+            // whichever text a reader recognises.
+            design = try DesignReaders.read(texts: [PDFLayoutText.text(of: doc), PDFContentText.text(of: doc)], name: name)
         case "txt":
             design = try DesignReaders.read(text: String(contentsOf: url, encoding: .utf8), name: name)
         case "mapp":
@@ -84,5 +94,64 @@ enum PDFLayoutText {
             }
             return out
         }.joined(separator: "\n")
+    }
+}
+
+extension PDFContentText {
+    /// Every page's text, read from its content streams rather than through PDFKit.
+    static func text(of doc: PDFDocument) -> String {
+        (0..<doc.pageCount).compactMap { doc.page(at: $0)?.pageRef }.map(text(of:)).joined(separator: "\n")
+    }
+
+    static func text(of page: CGPDFPage) -> String {
+        guard let dict = page.dictionary else { return "" }
+        var content = Data()
+        var stream: CGPDFStreamRef?
+        var array: CGPDFArrayRef?
+        if CGPDFDictionaryGetStream(dict, "Contents", &stream), let stream {
+            content.append(data(of: stream))
+        } else if CGPDFDictionaryGetArray(dict, "Contents", &array), let array {
+            for i in 0..<CGPDFArrayGetCount(array) {
+                var part: CGPDFStreamRef?
+                if CGPDFArrayGetStream(array, i, &part), let part {
+                    content.append(data(of: part))
+                    content.append(0x0A)
+                }
+            }
+        }
+        return text(content: content, twoByteFonts: twoByteFonts(of: dict))
+    }
+
+    private static func data(of stream: CGPDFStreamRef) -> Data {
+        var format = CGPDFDataFormat.raw
+        guard let cf = CGPDFStreamCopyData(stream, &format) else { return Data() }
+        return cf as Data
+    }
+
+    /// Names of the page's Type0 (2-byte) fonts. Resources can be inherited from the page tree.
+    private static func twoByteFonts(of page: CGPDFDictionaryRef) -> Set<String> {
+        var node: CGPDFDictionaryRef? = page
+        while let current = node {
+            var resources: CGPDFDictionaryRef?
+            var fonts: CGPDFDictionaryRef?
+            if CGPDFDictionaryGetDictionary(current, "Resources", &resources), let resources,
+               CGPDFDictionaryGetDictionary(resources, "Font", &fonts), let fonts {
+                var names = Set<String>()
+                CGPDFDictionaryApplyBlock(fonts, { key, value, _ in
+                    var font: CGPDFDictionaryRef?
+                    var subtype: UnsafePointer<CChar>?
+                    if CGPDFObjectGetValue(value, .dictionary, &font), let font,
+                       CGPDFDictionaryGetName(font, "Subtype", &subtype), let subtype,
+                       String(cString: subtype) == "Type0" {
+                        names.insert(String(cString: key))
+                    }
+                    return true
+                }, nil)
+                return names
+            }
+            var parent: CGPDFDictionaryRef?
+            node = CGPDFDictionaryGetDictionary(current, "Parent", &parent) ? parent : nil
+        }
+        return []
     }
 }
