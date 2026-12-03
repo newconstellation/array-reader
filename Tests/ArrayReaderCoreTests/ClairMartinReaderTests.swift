@@ -1,0 +1,96 @@
+import XCTest
+@testable import ArrayReaderCore
+
+/// Fixtures, with the show and venue names replaced:
+/// - clair-canvas-report-runs.json: positioned text runs of a Clair Bros Canvas speaker report
+///   (three arrays side by side), as the app's PDF layout code splits them.
+/// - martin-display-report.txt: laid-out text of a Martin Audio DISPLAY rigging report.
+final class ClairCanvasReportReaderTests: XCTestCase {
+    var design: SystemDesign!
+
+    override func setUpWithError() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "clair-canvas-report-runs", withExtension: "json",
+                                                  subdirectory: "Fixtures"))
+        struct R: Decodable { var x, y, size, width: Double; var text: String }
+        let runs = try JSONDecoder().decode([R].self, from: Data(contentsOf: url))
+            .map { PDFContentText.Run(x: $0.x, y: $0.y, size: $0.size, text: $0.text, width: $0.width) }
+        XCTAssertGreaterThan(ClairCanvasReportReader.confidence(for: runs), 0.9)
+        design = try DesignReaders.read(texts: [""], runs: runs, name: "fixture")
+    }
+
+    func testProject() {
+        XCTAssertEqual(design.name, "Sample Show")
+        XCTAssertEqual(design.vendor, "Clair Bros Canvas report")
+        XCTAssertEqual(design.distanceUnit, "ft")
+        XCTAssertEqual(design.weightUnit, "lb")
+        XCTAssertEqual(design.arrays.map(\.name), ["CO10 Main L+R(Pair)", "CO10 Side L+R(Pair)", "CP218 II+Fly Sub L+R(Pair)"])
+    }
+
+    func testMain() throws {
+        let main = design.arrays[0]
+        XCTAssertEqual(main.elements.count, 15)
+        XCTAssertEqual(main.elements.first?.pin, "Frame")
+        XCTAssertEqual(main.elements.map(\.splay), [nil, 2, 2, 4, 3, 3, 4, 3, 5, 8, 10, 10, 10, 10, nil])
+        XCTAssertEqual(main.elements[10].model, "CO10 H120")
+        XCTAssertEqual(main.elements.last?.model, "PS10")
+        XCTAssertEqual(main.linkMode, "compression")
+        XCTAssertEqual(main.frame, "Frame, slider Rear")
+        XCTAssertEqual(main.siteAngle, 7.78)
+        XCTAssertEqual(main.bottomAngle, -71.96)
+        XCTAssertEqual(main.elements[1].site ?? 0, 5.78, accuracy: 1e-9)
+        XCTAssertEqual(main.topTrim, "36.12")
+        XCTAssertEqual(main.bottomElevation, "23.5")
+        XCTAssertEqual(main.totalWeight, "1784.2 lbs")
+        XCTAssertEqual(main.pickPoint, "1")
+        XCTAssertEqual(main.rearPickPoint, "Δ9")
+        XCTAssertEqual(main.frontMotorLoad, "850.32 lbs")
+        XCTAssertEqual(main.rearMotorLoad, "933.88 lbs")
+        XCTAssertEqual(main.motors, 2)
+    }
+
+    /// A circuit number sits level with the middle of the boxes it drives.
+    func testCircuits() {
+        let main = design.arrays[0]
+        XCTAssertEqual(main.elements.map(\.amp), ["CKT 1", "CKT 1", "CKT 2", "CKT 2", "CKT 2", "CKT 2",
+                                                  "CKT 3 · NFC -2", "CKT 3 · NFC -2", "CKT 3 · NFC -2", "CKT 3 · NFC -2",
+                                                  "CKT 4 · NFC -7", "CKT 4 · NFC -7", "CKT 4 · NFC -7", "CKT 4 · NFC -7", nil])
+        XCTAssertEqual(main.linkRuns, [0...1, 2...5, 6...9, 10...13])
+        let side = design.arrays[1]
+        XCTAssertEqual(side.azimuth, 78.97)
+        XCTAssertEqual(side.linkRuns, [0...1, 2...3, 4...5, 6...7])
+        XCTAssertEqual(side.elements[4].amp, "CKT 3 · NFC -1")
+        let subs = design.arrays[2]
+        XCTAssertEqual(subs.elements.map(\.amp), ["CKT 1", "CKT 2", "CKT 3"])
+        XCTAssertEqual(subs.linkMode, "hard pin")
+        XCTAssertTrue(subs.elements.allSatisfy(\.isSub))
+        XCTAssertNil(subs.rearMotorLoad)   // printed as 0lbs
+    }
+}
+
+final class MartinRiggingReportReaderTests: XCTestCase {
+    func testWPL() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "martin-display-report", withExtension: "txt",
+                                                  subdirectory: "Fixtures"))
+        let text = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertGreaterThan(MartinRiggingReportReader.confidence(for: text), 0.9)
+        let design = try DesignReaders.read(text: text, name: "fixture")
+        XCTAssertEqual(design.name, "Sample")
+        XCTAssertEqual(design.vendor, "Martin Audio DISPLAY report")
+        XCTAssertEqual(design.distanceUnit, "ft")
+        XCTAssertEqual(design.weightUnit, "lb")
+        let a = try XCTUnwrap(design.arrays.first)
+        XCTAssertEqual(a.name, "Sample_Main")
+        XCTAssertEqual(a.elements.count, 12)
+        XCTAssertEqual(Set(a.elements.map(\.model)), ["WPL"])
+        XCTAssertEqual(a.elements.map(\.splay), [nil, 0.5, 1, 2, 2, 2, 3, 5, 6, 7.5, 7.5, 7.5])
+        XCTAssertEqual(a.siteAngle, -5.9)
+        XCTAssertEqual(a.bottomAngle, -50.4)
+        XCTAssertEqual(a.elements.last?.site ?? 0, -49.9, accuracy: 1e-9)
+        XCTAssertEqual(a.deployment, .flown)
+        XCTAssertEqual(a.pickPoint, "2")
+        XCTAssertEqual(a.pickHeight, "38.00")
+        XCTAssertEqual(a.totalWeight, "1856 lbs")
+        XCTAssertEqual(a.frontMotorLoad, "690 lbs")
+        XCTAssertEqual(a.rearMotorLoad, "1166 lbs")
+    }
+}

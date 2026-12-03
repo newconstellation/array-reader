@@ -14,8 +14,16 @@ public enum PDFContentText {
         public var y: Double
         public var size: Double
         public var text: String
-        public init(x: Double, y: Double, size: Double, text: String) {
-            self.x = x; self.y = y; self.size = size; self.text = text
+        /// Width on the page; 0 when unknown.
+        public var width: Double
+        public init(x: Double, y: Double, size: Double, text: String, width: Double = 0) {
+            self.x = x; self.y = y; self.size = size; self.text = text; self.width = width
+        }
+        /// Left edge of the word starting at `offset` characters in, estimated from the width.
+        public func x(ofCharacter offset: Int) -> Double {
+            let count = max(text.count, 1)
+            let w = width > 0 ? width : size * 0.5 * Double(count)
+            return x + w * Double(offset) / Double(count)
         }
     }
 

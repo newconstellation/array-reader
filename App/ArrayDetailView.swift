@@ -41,7 +41,10 @@ struct ArrayDetailView: View {
                 row("Site angle", array.siteAngle.map(Enclosure.formatAngle))
                 row("Azimuth", array.azimuth.map(Enclosure.formatAngle))
                 if array.elements.count > 1 { row("Top to bottom", Enclosure.formatAngle(array.totalSplay)) }
+                row("Pick point height", Units.length(array.pickHeight, unit: design.distanceUnit, in: units))
+                row("Top trim", Units.length(array.topTrim, unit: design.distanceUnit, in: units))
                 row("Bottom elevation", Units.length(array.bottomElevation, unit: design.distanceUnit, in: units))
+                row("Bottom angle (report)", array.bottomAngle.map(Enclosure.formatAngle))
                 row("Total weight", Units.weight(array.totalWeight, in: units))
                 row("Front motor load", Units.weight(array.frontMotorLoad, in: units))
                 row("Rear motor load", Units.weight(array.rearMotorLoad, in: units))

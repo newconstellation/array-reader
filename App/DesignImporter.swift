@@ -28,13 +28,17 @@ enum DesignImporter {
             // Some reports (Soundvision's) carry a broken character map, so PDFKit's text
             // comes out empty or garbled. Read the page contents directly as well and use
             // whichever text a reader recognises.
-            design = try DesignReaders.read(texts: [PDFLayoutText.text(of: doc), PDFContentText.text(of: doc)], name: name)
+            // Clair Bros reports put arrays side by side, so they're read from positioned runs.
+            design = try DesignReaders.read(texts: [PDFLayoutText.text(of: doc), PDFContentText.text(of: doc)],
+                                            runs: PDFLayoutText.runs(of: doc), name: name)
         case "txt":
             design = try DesignReaders.read(text: String(contentsOf: url, encoding: .utf8), name: name)
         case "mapp":
             design = try MAPPProjectReader.read(projectFile: Data(contentsOf: url, options: .mappedIfSafe), name: name)
         case "dbpr", "dbev":
             design = try ArrayCalcProjectReader.read(fileAt: url, name: name)
+        case "can":
+            throw ImportError.encrypted("In Clair Bros Canvas, print the speaker report to PDF and open that instead.")
         case "xmlp", "xmlc", "nwm":
             throw ImportError.encrypted("In Soundvision, export the report as a PDF and open that instead.")
         default:
@@ -55,8 +59,60 @@ enum PDFLayoutText {
         (0..<doc.pageCount).compactMap { doc.page(at: $0) }.map(text(of:)).joined(separator: "\n")
     }
 
+    /// Text runs with their positions: each line split wherever the gap between glyphs is wider
+    /// than half the text size. Pages are stacked downward (page n is offset by n × 10000 in y).
+    static func runs(of doc: PDFDocument) -> [PDFContentText.Run] {
+        (0..<doc.pageCount).flatMap { i -> [PDFContentText.Run] in
+            guard let page = doc.page(at: i) else { return [] }
+            return lines(of: page).flatMap { line -> [PDFContentText.Run] in
+                var out: [PDFContentText.Run] = []
+                var current: [Glyph] = []
+                func flush() {
+                    guard let first = current.first, let last = current.last else { return }
+                    var text = ""
+                    var prev: Glyph?
+                    for g in current {
+                        if let p = prev, g.rect.minX - p.rect.maxX > max(p.rect.height, g.rect.height) * 0.15 { text += " " }
+                        text += g.char
+                        prev = g
+                    }
+                    let midY = Double(current.map(\.rect.midY).reduce(0, +)) / Double(current.count)
+                    out.append(PDFContentText.Run(x: Double(first.rect.minX), y: midY - Double(i) * 10000,
+                                                  size: Double(current.map(\.rect.height).max() ?? 0), text: text,
+                                                  width: Double(last.rect.maxX - first.rect.minX)))
+                    current = []
+                }
+                for g in line {
+                    if let p = current.last, g.rect.minX - p.rect.maxX > max(p.rect.height, g.rect.height) * 0.5 { flush() }
+                    current.append(g)
+                }
+                flush()
+                return out
+            }
+        }
+    }
+
     static func text(of page: PDFPage) -> String {
-        guard let s = page.string else { return "" }
+        lines(of: page).map { sorted in
+            var out = ""
+            var prev: Glyph?
+            for g in sorted {
+                if let p = prev {
+                    let size = max(p.rect.height, g.rect.height)
+                    let gap = g.rect.minX - p.rect.maxX
+                    if gap > size * 1.0 { out += "    " }       // column break
+                    else if gap > size * 0.15 { out += " " }    // word break
+                }
+                out += g.char
+                prev = g
+            }
+            return out
+        }.joined(separator: "\n")
+    }
+
+    /// Glyphs grouped into lines, top to bottom, each line sorted left to right.
+    private static func lines(of page: PDFPage) -> [[Glyph]] {
+        guard let s = page.string else { return [] }
         let ns = s as NSString
         var glyphs: [Glyph] = []
         for i in 0..<ns.length {
@@ -78,22 +134,7 @@ enum PDFLayoutText {
             }
         }
 
-        return lines.map { line in
-            let sorted = line.sorted { $0.rect.minX < $1.rect.minX }
-            var out = ""
-            var prev: Glyph?
-            for g in sorted {
-                if let p = prev {
-                    let size = max(p.rect.height, g.rect.height)
-                    let gap = g.rect.minX - p.rect.maxX
-                    if gap > size * 1.0 { out += "    " }       // column break
-                    else if gap > size * 0.15 { out += " " }    // word break
-                }
-                out += g.char
-                prev = g
-            }
-            return out
-        }.joined(separator: "\n")
+        return lines.map { line in line.sorted { $0.rect.minX < $1.rect.minX } }
     }
 }
 

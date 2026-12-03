@@ -69,8 +69,14 @@ public struct LineArray: Codable, Hashable, Identifiable, Sendable {
     public var totalWeight: String?
     public var frontMotorLoad: String?
     public var rearMotorLoad: String?
-    /// Rigging link mode for systems that have one, "tension" or "compression".
+    /// Rigging link mode for systems that have one, "tension" or "compression" (Clair also prints "hard pin").
     public var linkMode: String?
+    /// Height of the top of the array, as printed in the design's distance unit (Clair "Trim (T)").
+    public var topTrim: String?
+    /// Height of the pick / lift point, as printed in the design's distance unit (Martin "Height").
+    public var pickHeight: String?
+    /// Bottom box angle as the report prints it, when the report gives one separately.
+    public var bottomAngle: Double?
     public var warnings: [String]
     public var elements: [Enclosure]
 
@@ -149,7 +155,7 @@ public struct Enclosure: Codable, Hashable, Identifiable, Sendable {
         if ["sub", "lfc", "infra", "usw"].contains(where: { m.contains($0) }) { return true }
         // L-Acoustics KS28 / KS21 / SB28 / SB18 / SB15 / SB10 / SB6, Meyer 600-HP / 700-HP / 900-HP,
         // Martin SXH / SXC.
-        return m.range(of: #"^(ks|sb)\s?\d|^\d{3}-hp\b|^sx[hc]\d"#, options: .regularExpression) != nil
+        return m.range(of: #"^(ks|sb)\s?\d|^\d{3}-hp\b|^sx[hc]\d|^c[ps]\d{3}"#, options: .regularExpression) != nil
     }
 
     /// What the rigger sets on the box: the pin label if known, else the angle, else a dash.

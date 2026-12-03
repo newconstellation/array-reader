@@ -1,0 +1,39 @@
+6/3/25, 10:56 AM    Sample_Main.html
+Rigging Report for Array : Sample_Main - 03-Jun-2025 10:52:54
+Venue Slice View
+No Comments
+Splay    Array Side View    Properties
+Type ang    Value Unit
+1    WPL Aim    Aiming
+2    WPL    0.5    Design Aim    -5.9    deg
+3    WPL    1    Bottom Ang    -50.4    deg
+4    WPL    2    Mounting
+5    WPL    2    Method    flown
+6    WPL    2    2
+Lift
+Point
+7    WPL    3
+Height    38.00    ft
+8    WPL    5
+X Dist    58.00    ft
+9    WPL    6
+Loading
+10    WPL    7.5
+Total Mass    1856    lbs
+11    WPL    7.5    Front Load    690    lbs
+12    WPL    7.5    Read Load    1166    lbs
+BGVC1 Status    PASS
+DIN18800
+PASS
+Status
+Environment
+Temperature    26 degC
+Rel Humidity    55    %
+EQ
+SPL @ ref    110    dB
+Start SPL    2    dB
+Stop SPL    -4    dB
+Build
+Created    2    3.4
+Current    2    3.4
+D2P file : Sample
