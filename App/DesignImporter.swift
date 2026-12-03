@@ -123,6 +123,9 @@ enum PDFLayoutText {
         for i in 0..<ns.length {
             let ch = ns.substring(with: NSRange(location: i, length: 1))
             if ch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { continue }
+            // U+FFFC stands in for an embedded image (iOS puts it in page.string, macOS doesn't):
+            // not text, and its box can cover half the page.
+            if ch == "\u{FFFC}" { continue }
             guard let r = bounds(ofCharacter: i, on: page, drift: &drift) else { continue }
             if r.isEmpty || r.height <= 0 { continue }
             glyphs.append(Glyph(char: ch, rect: r))
