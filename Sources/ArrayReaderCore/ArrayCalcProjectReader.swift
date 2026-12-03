@@ -61,7 +61,7 @@ public enum ArrayCalcProjectReader {
 
         for (g, mirror) in ordered {
             guard let gid = g["id"]?.int, let type = g["type"]?.int, type != 5 else { continue }
-            let baseName = g["name"]?.text.trimmingCharacters(in: .whitespaces) ?? "Array"
+            let baseName = g["name"]?.text?.trimmingCharacters(in: .whitespaces) ?? "Array"
             let boxes = cabinets.filter { $0["gid"]?.int == gid }
             guard !boxes.isEmpty else { continue }
 
@@ -85,7 +85,7 @@ public enum ArrayCalcProjectReader {
                     Enclosure(label: "#\(i + 1)", model: c["model"]?.text ?? "?",
                               splay: c["splay"]?.double, site: c["v"]?.double.map(round1), amp: amp(c))
                 }
-                array.siteAngle = array.elements.first?.site
+                array.siteAngle = array.elements.first?.site ?? nil
                 if let lowest = g["lowest"]?.double, !onGround { array.bottomElevation = String(format: "%.2f", lowest) }
             case 3:
                 array.group = "Subwoofer arrays"
