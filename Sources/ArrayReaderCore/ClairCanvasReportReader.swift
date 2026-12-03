@@ -55,7 +55,12 @@ public enum ClairCanvasReportReader: DesignLayoutReader {
         design.weightUnit = all.contains("lbs") ? "lb" : "kg"
 
         // Column headers: every "Cab Model()" starts a block; its line gives the other columns.
-        let headers = cells.filter { $0.text.hasPrefix("Cab") && $0.text.contains("Model") }.sorted { ($0.top, $0.x) < ($1.top, $1.x) }
+        // "Cab" and "Model()" can come out as one run or two, depending on the PDF's spacing.
+        let headers = cells.filter { c in
+            (c.text.hasPrefix("Cab") && c.text.contains("Model")) ||
+            (c.text == "Cab" && cells.contains { $0.text.hasPrefix("Model") && abs($0.top - c.top) < c.size * 0.5
+                                                 && $0.x > c.x && $0.x < c.x + c.size * 6 })
+        }.sorted { ($0.top, $0.x) < ($1.top, $1.x) }
         var blocks: [Block] = []
         for (i, h) in headers.enumerated() {
             let line = cells.filter { abs($0.top - h.top) < h.size * 0.5 && $0.x >= h.x }.sorted { $0.x < $1.x }
@@ -104,11 +109,16 @@ public enum ClairCanvasReportReader: DesignLayoutReader {
         }
 
         // Box rows: the number and model, sometimes one run, sometimes two.
-        let boxCells = body.filter { kind($0) == "box" }.sorted { ($0.top, $0.x) < ($1.top, $1.x) }
-        var rows: [(top: Double, size: Double, text: String)] = []
+        // Group by height first, then read each row left to right: the number and the model can sit
+        // a fraction of a point apart vertically.
+        let boxCells = body.filter { kind($0) == "box" }.sorted { $0.top < $1.top }
+        var rowCells: [[Cell]] = []
         for c in boxCells {
-            if let last = rows.last, abs(last.top - c.top) < c.size * 0.5 { rows[rows.count - 1].text += " " + c.text }
-            else { rows.append((c.top, c.size, c.text)) }
+            if let first = rowCells.last?.first, abs(first.top - c.top) < c.size * 0.5 { rowCells[rowCells.count - 1].append(c) }
+            else { rowCells.append([c]) }
+        }
+        let rows: [(top: Double, size: Double, text: String)] = rowCells.map { cells in
+            (cells[0].top, cells[0].size, cells.sorted { $0.x < $1.x }.map(\.text).joined(separator: " "))
         }
         var boxes: [(top: Double, box: Enclosure)] = []
         for row in rows {
