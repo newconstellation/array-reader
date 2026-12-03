@@ -34,6 +34,8 @@ final class MeyerReaderTests: XCTestCase {
         XCTAssertEqual(main.elements.map(\.splay), [0, 1, 1, 1, 1.5, 2, 3, 4])
         XCTAssertEqual(main.elements.map(\.site), [-5, -6, -7, -8, -9.5, -11.5, -14.5, -18.5])
         XCTAssertEqual(main.elements.last?.model, "PANTHER-W")
+        XCTAssertEqual(main.elements.first?.amp, "GALAXY 816 1 · PAN 1-2")
+        XCTAssertEqual(main.linkRuns, [0...1, 2...3, 4...5, 6...7])
     }
 
     func testReportSingleLoudspeakers() throws {
@@ -45,6 +47,7 @@ final class MeyerReaderTests: XCTestCase {
         let outer = try XCTUnwrap(d.arrays.first { $0.name == "FF OUTER L1 X80" })
         XCTAssertEqual(outer.elements.map(\.model), ["ULTRA-X80 (95 x 40)"])   // patch row without an ID
         XCTAssertEqual(outer.azimuth, 8)
+        XCTAssertEqual(outer.elements.first?.amp, "6o6 · SF X80")
     }
 
     func testReportGroundStackHeuristic() throws {
@@ -74,6 +77,10 @@ final class MeyerReaderTests: XCTestCase {
         XCTAssertEqual(lyon.elements.map(\.splay), [0, 1, 1, 1.5, 1.5, 2, 3, 4])
         XCTAssertEqual(lyon.elements.map(\.site), [-4, -5, -6, -7.5, -9, -11, -14, -18])   // matches the report
         XCTAssertEqual(lyon.compositionSummary, "6 × LYON-M + 2 × LYON-W")
+        XCTAssertEqual(lyon.elements.first?.amp, "GALAXY 816 1 · Delays 1-2 LYON")   // grid row has no output
+        XCTAssertEqual(lyon.linkRuns, [0...1, 2...3, 4...5, 6...7])
+        XCTAssertTrue(lyon.jumperedToNext(0))
+        XCTAssertFalse(lyon.jumperedToNext(1))
     }
 
     func testProjectOtherKinds() throws {
@@ -84,6 +91,8 @@ final class MeyerReaderTests: XCTestCase {
         let sf = try XCTUnwrap(d.arrays.first { $0.name == "SF R X80" })
         XCTAssertEqual(sf.configuration, "single loudspeaker, inverted")
         XCTAssertEqual(sf.elements.map(\.model), ["ULTRA-X80 (95 x 40)"])
+        XCTAssertEqual(sf.elements.first?.amp, "6o6 · SF X80")
+        XCTAssertTrue(sf.linkRuns.isEmpty)
         // Sorted by layer, then name.
         XCTAssertEqual(d.arrays.map(\.group), d.arrays.map(\.group).sorted { ($0 ?? "") < ($1 ?? "") })
     }

@@ -14,6 +14,8 @@ import SQLite3
 ///   front/rear/single pick-point holes (stored 0-based) and loads.
 /// - Cabinets + CabinetsAdditionalData: per box, PositionIndex order, SplayAngle,
 ///   VerticalAngle (absolute aim, negative = down), HorizontalAngle.
+/// - Cabinets.DeviceId + AmplifierChannel → Devices (amp name, model): boxes on the same
+///   channel are jumpered together.
 /// - Link mode is per array: SourceGroupsAdditionalData.CompressionModeEnable 1 = compression
 ///   mode, else tension. The per-box CompressionState isn't what ArrayCalc shows (a pullback
 ///   array in tension mode still has boxes at 1), so it is ignored.
@@ -31,7 +33,7 @@ public enum ArrayCalcProjectReader {
             SELECT s.SourceGroupId AS id, s.Type AS type, s.Name AS name, s.OrderIndex AS ord,
                    s.NextSourceGroupId AS next, s.Mounting AS mounting,
                    a.System AS system, a.HorizontalAiming AS pan, a.HeightLowestEdge AS lowest,
-                   a.CompressionModeEnable AS compression
+                   a.CompressionModeEnable AS compression, a.CompressionForce AS compressionForce
             FROM SourceGroups s LEFT JOIN SourceGroupsAdditionalData a USING (SourceGroupId)
             """)
         let frames = try db.rows("""
@@ -42,8 +44,10 @@ public enum ArrayCalcProjectReader {
             """)
         let cabinets = try db.rows("""
             SELECT c.SourceGroupId AS gid, c.PositionIndex AS pos, c.OrderIndex AS ord,
-                   c.HorizontalAngle AS h, c.VerticalAngle AS v, a.Name AS model, a.SplayAngle AS splay
+                   c.HorizontalAngle AS h, c.VerticalAngle AS v, a.Name AS model, a.SplayAngle AS splay,
+                   c.AmplifierChannel AS channel, d.Name AS ampName, d.Model AS ampModel
             FROM Cabinets c LEFT JOIN CabinetsAdditionalData a USING (CabinetId)
+                 LEFT JOIN Devices d ON d.DeviceId = c.DeviceId
             ORDER BY c.SourceGroupId, c.PositionIndex, c.OrderIndex
             """)
 
@@ -73,10 +77,13 @@ public enum ArrayCalcProjectReader {
             case 1:
                 array.group = "Line arrays"
                 array.configuration = (onGround ? "ground-stacked" : "flown") + (system.isEmpty ? "" : " \(system) array")
-                    + (g["compression"]?.int == 1 ? ", compression mode" : "")
+                // Only systems with a compression mode (SL-Series) carry a compression force.
+                if (g["compressionForce"]?.double ?? -1) > 0 {
+                    array.linkMode = g["compression"]?.int == 1 ? "compression" : "tension"
+                }
                 array.elements = boxes.enumerated().map { i, c in
                     Enclosure(label: "#\(i + 1)", model: c["model"]?.text ?? "?",
-                              splay: c["splay"]?.double, site: c["v"]?.double.map(round1))
+                              splay: c["splay"]?.double, site: c["v"]?.double.map(round1), amp: amp(c))
                 }
                 array.siteAngle = array.elements.first?.site
                 if let lowest = g["lowest"]?.double, !onGround { array.bottomElevation = String(format: "%.2f", lowest) }
@@ -86,14 +93,15 @@ public enum ArrayCalcProjectReader {
                 array.elements = boxes.map { c in
                     let pos = c["pos"]?.int ?? 0, ord = c["ord"]?.int ?? 1
                     return Enclosure(label: "P\(pos).\(ord)", model: c["model"]?.text ?? "?",
-                                     pin: "pan \(Enclosure.formatAngle(round1(c["h"]?.double ?? 0)))")
+                                     pin: "pan \(Enclosure.formatAngle(round1(c["h"]?.double ?? 0)))", amp: amp(c))
                 }
             default:
                 array.group = "Point sources"
                 array.configuration = "point sources" + (onGround ? " on the ground" : "")
                 array.elements = boxes.enumerated().map { i, c in
                     Enclosure(label: "#\(i + 1)", model: c["model"]?.text ?? "?",
-                              pin: "tilt \(Enclosure.formatAngle(round1(c["v"]?.double ?? 0))), pan \(Enclosure.formatAngle(round1(c["h"]?.double ?? 0)))")
+                              pin: "tilt \(Enclosure.formatAngle(round1(c["v"]?.double ?? 0))), pan \(Enclosure.formatAngle(round1(c["h"]?.double ?? 0)))",
+                              amp: amp(c))
                 }
             }
 
@@ -123,6 +131,15 @@ public enum ArrayCalcProjectReader {
         #else
         throw ImportError.unsupportedFile("dbpr (SQLite not available)")
         #endif
+    }
+
+    /// "MAINS L 01-02 (D90) ch A": the amplifier's name and model and its output channel
+    /// (d&b amps label channels A–D). nil when the box isn't patched to an amp.
+    static func amp(_ c: SQLiteDB.Row) -> String? {
+        guard let channel = c["channel"]?.int, channel > 0, let model = c["ampModel"]?.text else { return nil }
+        let name = c["ampName"]?.text?.trimmingCharacters(in: .whitespaces) ?? ""
+        let letter = channel <= 26 ? String(UnicodeScalar(UInt8(64 + channel))) : String(channel)
+        return (name.isEmpty ? model : "\(name) (\(model))") + " ch \(letter)"
     }
 
     static func round1(_ v: Double) -> Double { (v * 10).rounded() / 10 }

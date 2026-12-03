@@ -30,6 +30,42 @@ final class HangGeometryTests: XCTestCase {
         XCTAssertLessThan(g.pickPoint.y, g.centreOfGravity.y)
     }
 
+    func testPickupBarForward() throws {
+        let g = HangGeometry(array: kara)   // M-BAR
+        XCTAssertEqual(g.barPosition, .forward)
+        let bar = try XCTUnwrap(g.bar), frame = try XCTUnwrap(g.frame)
+        // Front faces right, so overhanging the rear means reaching further left than the frame.
+        XCTAssertLessThan(bar.map(\.x).min()!, frame.map(\.x).min()! - 0.3)
+        XCTAssertEqual(g.pickPoint.x, g.centreOfGravity.x, accuracy: 1e-9)
+    }
+
+    func testPickupBarRearward() {
+        var a = kara
+        a.frame = "MG-PANTHER-Rearward"
+        let g = HangGeometry(array: a)
+        XCTAssertEqual(g.barPosition, .rearward)
+        XCTAssertGreaterThan(g.bar!.map(\.x).max()!, g.frame!.map(\.x).max()! + 0.3)
+        XCTAssertNil(HangGeometry.barPosition(frame: "KIBU-SB front"))
+        XCTAssertEqual(HangGeometry.barPosition(frame: "KSL Flying frame, angle -0.7°"), .forward)
+    }
+
+    func testTwoPointPick() throws {
+        var a = kara
+        a.rearPickPoint = "rear hole 26"
+        let g = HangGeometry(array: a)
+        let front = try XCTUnwrap(g.frontPick), rear = try XCTUnwrap(g.rearPick)
+        XCTAssertGreaterThan(front.x, rear.x)
+    }
+
+    func testLinkBrackets() {
+        var a = kara
+        for i in a.elements.indices { a.elements[i].amp = "ch \(i / 2)" }   // pairs: #1+#2, #3+#4, #5+#6, #7 alone
+        XCTAssertEqual(a.linkRuns, [0...1, 2...3, 4...5])
+        let links = HangGeometry(array: a).links
+        XCTAssertEqual(links.map(\.number), [1, 2, 3])
+        XCTAssertTrue(links.allSatisfy { $0.bottom.y > $0.top.y })
+    }
+
     func testNoFrame() {
         var a = kara
         a.frame = nil

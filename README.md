@@ -12,6 +12,13 @@ Independent tool, not affiliated with any loudspeaker manufacturer.
 - **MAPP 3D Loudspeaker System Report PDF**: supported. Adds front/rear pick-up loads, total weight and distance to base, which the project file doesn't store.
 - **d&b ArrayCalc project (.dbpr) and ArrayCalc Viewer file (.dbev)**: supported. Both are plain SQLite databases, read directly: line arrays with frame, frame angle, front/rear/single-point pick holes and loads, per-cabinet splay and aim; point sources and sub arrays with each cabinet's tilt/pan. Left/right pairs show as "Name" and "Name (mirror)".
 
+## In the app
+- **Projects**: every imported file is kept on the phone, newest first. Swipe to delete. Settings (gear) holds the units switch.
+- **Units**: metric or imperial, for heights, coordinates and weights, whatever the design file used. Angles never change.
+- **Amp channels and jumpers**: each box shows the amp channel (ArrayCalc: amp name, model, channel A–D) or processor output (MAPP 3D) feeding it. Neighbouring boxes on the same channel are jumpered: the box list says "Link 2: jumper to #4" and the drawing brackets them. Soundvision reports carry no amp data.
+- **Link mode**: tension or compression, for ArrayCalc SL-Series arrays.
+- **Hang drawing**: grows with the number of boxes; shows the pickup bar (M-BAR, SL-Series frames, MAPP grids named …-Forward / …-Rearward) overhanging the rear in the forward position or the front in the rearward / maximum up-tilt position, and front and rear pick lines when the array hangs from two motors.
+
 ## Using it
 Soundvision: export the report as a PDF. MAPP 3D: use the .mapp project file, or the Loudspeaker System Report PDF for loads. ArrayCalc: use the .dbpr project or the .dbev Viewer file. AirDrop or save it to Files, then tap Import in the app.
 

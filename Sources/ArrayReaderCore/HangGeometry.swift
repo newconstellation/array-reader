@@ -16,20 +16,57 @@ public struct HangGeometry: Sendable {
         public var angleText: String?
     }
 
+    /// Boxes jumpered together, drawn as a bracket in front of them.
+    public struct Link: Sendable {
+        public var top: CGPoint
+        public var bottom: CGPoint
+        /// Run number, 1 from the top, matching the box list.
+        public var number: Int
+    }
+
+    /// Where a pickup bar sits on the frame.
+    public enum BarPosition: String, Sendable {
+        /// Bar runs back past the rear of the array (the usual down-tilt setting).
+        case forward
+        /// Bar runs out past the front: the rearward / maximum up-tilt setting.
+        case rearward
+    }
+
     public var boxes: [Box]
     /// Rigging frame outline (4 corners), when the array has one.
     public var frame: [CGPoint]?
+    /// Pickup bar outline on top of the frame, for frames that use one.
+    public var bar: [CGPoint]?
+    public var barPosition: BarPosition?
     /// Centre of the boxes, assuming equal box weights. Pick point sits above it.
     public var centreOfGravity: CGPoint
-    /// Where the vertical through the centre of gravity meets the top of the frame (or top box).
+    /// Where the vertical through the centre of gravity meets the top of the bar, frame or top box.
     public var pickPoint: CGPoint
+    /// Front and rear pick points, when the array hangs from two motors.
+    public var frontPick: CGPoint?
+    public var rearPick: CGPoint?
+    public var links: [Link]
 
     public var allPoints: [CGPoint] {
-        boxes.flatMap(\.corners) + (frame ?? []) + [pickPoint, centreOfGravity]
+        boxes.flatMap(\.corners) + (frame ?? []) + (bar ?? []) + [pickPoint, centreOfGravity]
+            + links.flatMap { [$0.top, $0.bottom] }
     }
 
     public static let boxHeight: CGFloat = 0.5    // height / depth of a typical line-array box
     static let frameHeight: CGFloat = 0.14
+    static let barHeight: CGFloat = 0.06
+    static let barOverhang: CGFloat = 0.6
+    static let linkOffset: CGFloat = 0.12
+
+    /// Frames that carry a pickup bar: L-Acoustics M-BAR, d&b SL-Series flying frames,
+    /// Meyer grids named …-Forward / …-Rearward (PANTHER, TIGRA, LYON).
+    public static func barPosition(frame: String?) -> BarPosition? {
+        guard let f = frame?.lowercased() else { return nil }
+        if f.contains("rearward") || f.contains("reverse") { return .rearward }
+        if f.contains("forward") || f.contains("mbar") || f.contains("m-bar") || f.contains("pickup bar") { return .forward }
+        if ["ksl", "gsl", "xsl"].contains(where: { f.hasPrefix($0) }) && f.contains("flying frame") { return .forward }
+        return nil
+    }
 
     public init(array: LineArray) {
         let aims = array.absoluteAngles
@@ -68,27 +105,55 @@ public struct HangGeometry: Sendable {
 
         // Frame sits on the top box, tilted back by the top box's angle to it.
         var frameCorners: [CGPoint]?
+        var barCorners: [CGPoint]?
+        let position = array.frame == nil ? nil : Self.barPosition(frame: array.frame)
         if array.frame != nil, let first = array.elements.first, let aim = aims.first {
             let frameAim = aim + (first.splay ?? 0)
             let f = Self.frameHeight
-            frameCorners = [CGPoint(x: -0.1, y: -f), CGPoint(x: 1.1, y: -f), CGPoint(x: 1.1, y: 0), CGPoint(x: -0.1, y: 0)]
-                .map { m(place($0, at: .zero, degrees: frameAim)) }
+            func rect(_ x0: CGFloat, _ x1: CGFloat, _ y0: CGFloat, _ y1: CGFloat) -> [CGPoint] {
+                [CGPoint(x: x0, y: y0), CGPoint(x: x1, y: y0), CGPoint(x: x1, y: y1), CGPoint(x: x0, y: y1)]
+                    .map { m(place($0, at: .zero, degrees: frameAim)) }
+            }
+            frameCorners = rect(-0.1, 1.1, -f, 0)
+            if let position {
+                // Before mirroring the front is at x = 0 and the rear at x = 1.
+                let (x0, x1): (CGFloat, CGFloat) = position == .forward ? (0.2, 1.1 + Self.barOverhang) : (-0.1 - Self.barOverhang, 0.8)
+                barCorners = rect(x0, x1, -f - Self.barHeight, -f)
+            }
         }
         frame = frameCorners
+        bar = barCorners
+        barPosition = barCorners == nil ? nil : position
 
         let n = CGFloat(max(boxes.count, 1))
         let cog = CGPoint(x: boxes.map(\.center.x).reduce(0, +) / n,
                           y: boxes.map(\.center.y).reduce(0, +) / n)
         centreOfGravity = cog
 
-        // Top edge to hang from: the frame's top edge, else the top box's top edge.
-        let edge: [CGPoint]? = frameCorners ?? boxes.first?.corners
-        if let edge, edge.count >= 2, edge[1].x != edge[0].x {
+        // Top edge to hang from: the bar's, else the frame's, else the top box's.
+        let edge: [CGPoint]? = barCorners ?? frameCorners ?? boxes.first?.corners
+        func onEdge(x: CGFloat) -> CGPoint? {
+            guard let edge, edge.count >= 2, edge[1].x != edge[0].x else { return nil }
             let a = edge[0], b = edge[1]
-            let t = (cog.x - a.x) / (b.x - a.x)
-            pickPoint = CGPoint(x: cog.x, y: a.y + t * (b.y - a.y))
-        } else {
-            pickPoint = CGPoint(x: cog.x, y: 0)
+            let t = (x - a.x) / (b.x - a.x)
+            return CGPoint(x: x, y: a.y + t * (b.y - a.y))
+        }
+        pickPoint = onEdge(x: cog.x) ?? CGPoint(x: cog.x, y: 0)
+        if array.rearPickPoint != nil, let frameCorners {
+            // Two motors: front pick near the front of the frame, rear near the rear end of the bar (or frame).
+            let frontX = frameCorners[0].x - 0.1 * (frameCorners[0].x - frameCorners[1].x)
+            let rearEnd = (barCorners ?? frameCorners).map(\.x).min() ?? frameCorners[1].x
+            frontPick = onEdge(x: frontX)
+            rearPick = onEdge(x: rearEnd + 0.1)
+        }
+
+        // Jumpered runs: a bracket just in front of the boxes.
+        links = array.linkRuns.enumerated().compactMap { i, run in
+            guard run.upperBound < boxes.count else { return nil }
+            let frontX = (boxes[run].flatMap { [$0.corners[0].x, $0.corners[3].x] }.max() ?? 0) + Self.linkOffset
+            return Link(top: CGPoint(x: frontX, y: boxes[run.lowerBound].corners[0].y + 0.04),
+                        bottom: CGPoint(x: frontX, y: boxes[run.upperBound].corners[3].y - 0.04),
+                        number: i + 1)
         }
     }
 }

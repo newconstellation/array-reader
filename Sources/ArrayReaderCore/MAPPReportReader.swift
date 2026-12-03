@@ -34,6 +34,7 @@ public enum MAPPReportReader: DesignTextReader {
         var design = SystemDesign(name: name, vendor: "MAPP 3D report", arrays: [])
         var current: LineArray?
         var patchModels: [String] = []
+        var patchOutputs: [String?] = []      // processor · output channel, per patch row
         var distanceToBase: Double?
         var expect: Expect?
         var table: Table?
@@ -43,6 +44,9 @@ public enum MAPPReportReader: DesignTextReader {
             if a.elements.isEmpty {
                 let site = a.siteAngle
                 a.elements = patchModels.enumerated().map { Enclosure(label: "#\($0.offset + 1)", model: $0.element, site: site) }
+            }
+            if patchOutputs.count == a.elements.count {
+                for i in a.elements.indices { a.elements[i].amp = patchOutputs[i] }
             }
             if let d = distanceToBase {
                 a.bottomElevation = String(format: "%.2f", d)
@@ -56,6 +60,7 @@ public enum MAPPReportReader: DesignTextReader {
             }
             current = nil
             patchModels = []
+            patchOutputs = []
             distanceToBase = nil
             expect = nil
             table = nil
@@ -143,8 +148,13 @@ public enum MAPPReportReader: DesignTextReader {
                     current?.frame = cells[0]      // grid row has no ID
                 }
             case .patch?:
-                if let id = cells.first, Int(id) != nil, cells.count >= 3 { patchModels.append(cells[1]) }
-                else if cells.count == 3 { patchModels.append(cells[0]) }
+                if let id = cells.first, Int(id) != nil, cells.count >= 3 {
+                    patchModels.append(cells[1])
+                    patchOutputs.append(output(cells.dropFirst(2)))
+                } else if cells.count == 3 {
+                    patchModels.append(cells[0])
+                    patchOutputs.append(output(cells.dropFirst(1)))
+                }
             case nil:
                 break
             }
@@ -153,6 +163,12 @@ public enum MAPPReportReader: DesignTextReader {
 
         guard !design.arrays.isEmpty else { throw ImportError.noArraysFound }
         return design
+    }
+
+    /// "GALAXY 816 1 · PAN 1-2" from the Processor Name and Output Channel cells.
+    static func output(_ cells: ArraySlice<String>) -> String? {
+        let parts = cells.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     static func numbers(_ s: String) -> [Double] {
