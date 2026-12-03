@@ -70,7 +70,7 @@ public struct HangGeometry: Sendable {
 
     public init(array: LineArray) {
         let aims = array.absoluteAngles
-        var pivot = CGPoint.zero
+        var pivot = CGPoint(x: 0, y: 0)
         var boxes: [Box] = []
 
         func place(_ p: CGPoint, at origin: CGPoint, degrees: Double) -> CGPoint {
@@ -112,7 +112,7 @@ public struct HangGeometry: Sendable {
             let f = Self.frameHeight
             func rect(_ x0: CGFloat, _ x1: CGFloat, _ y0: CGFloat, _ y1: CGFloat) -> [CGPoint] {
                 [CGPoint(x: x0, y: y0), CGPoint(x: x1, y: y0), CGPoint(x: x1, y: y1), CGPoint(x: x0, y: y1)]
-                    .map { m(place($0, at: .zero, degrees: frameAim)) }
+                    .map { m(place($0, at: CGPoint(x: 0, y: 0), degrees: frameAim)) }
             }
             frameCorners = rect(-0.1, 1.1, -f, 0)
             if let position {
