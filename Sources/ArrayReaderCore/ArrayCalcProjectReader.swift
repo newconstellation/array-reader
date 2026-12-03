@@ -11,7 +11,7 @@ import SQLite3
 ///   3 = subwoofer array, 5 = unused channels. Mounting 1 = on the ground.
 ///   A left/right pair is two rows: the first points at its mirror with NextSourceGroupId.
 /// - FlyingFrames: frame per array (Type 2 = flying frame, 4 = pullback) with
-///   front/rear/single pick-point holes and loads.
+///   front/rear/single pick-point holes (stored 0-based) and loads.
 /// - Cabinets + CabinetsAdditionalData: per box, PositionIndex order, SplayAngle,
 ///   VerticalAngle (absolute aim, negative = down), HorizontalAngle.
 public enum ArrayCalcProjectReader {
@@ -118,7 +118,12 @@ public enum ArrayCalcProjectReader {
     }
 
     static func round1(_ v: Double) -> Double { (v * 10).rounded() / 10 }
-    static func hole(_ v: Double) -> String { v.rounded() == v ? String(Int(v)) : String(format: "%g", v) }
+    /// Holes are stored from 0; ArrayCalc shows them from 1 (confirmed in the ArrayCalc app:
+    /// stored front 0 / rear 25 / single 18 displays as 1 / 26 / 19).
+    static func hole(_ stored: Double) -> String {
+        let v = stored + 1
+        return v.rounded() == v ? String(Int(v)) : String(format: "%g", v)
+    }
 }
 
 #if canImport(SQLite3)
