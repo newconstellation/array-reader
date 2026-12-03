@@ -87,7 +87,10 @@ final class MartinRiggingReportReaderTests: XCTestCase {
         XCTAssertEqual(a.elements.map(\.splay), [nil, 0.5, 1, 2, 2, 2, 3, 5, 6, 7.5, 7.5, 7.5])
         XCTAssertEqual(a.siteAngle, -5.9)
         XCTAssertEqual(a.bottomAngle, -50.4)
-        XCTAssertEqual(a.elements.last?.site ?? 0, -49.9, accuracy: 1e-9)
+        // Splays sum to -49.9°; the printed bottom angle wins, with the slack spread over the joints.
+        XCTAssertEqual(a.elements.first?.site, -5.9)
+        XCTAssertEqual(a.elements.last?.site ?? 0, -50.4, accuracy: 1e-9)
+        XCTAssertEqual(a.elements[1].site ?? 0, -6.45, accuracy: 0.006)
         XCTAssertEqual(a.deployment, .flown)
         XCTAssertEqual(a.pickPoint, "2")
         XCTAssertEqual(a.pickHeight, "38.00")

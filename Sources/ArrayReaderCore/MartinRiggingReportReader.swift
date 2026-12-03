@@ -107,11 +107,16 @@ public enum MartinRiggingReportReader: DesignTextReader {
         array.frontMotorLoad = weight("Front Load")
         array.rearMotorLoad = weight("Rear Load") ?? weight("Read Load")   // DISPLAY prints "Read Load"
 
-        // Aim per box, walking down from the design aim by the splays.
+        // Aim per box, walking down from the design aim by the splays. DISPLAY's bottom angle
+        // includes a little rigging slack per joint (its own maths), so spread the difference
+        // evenly over the joints and land on the printed bottom angle.
         if var current = array.siteAngle {
+            let joints = max(array.elements.count - 1, 1)
+            let summed = current - array.elements.dropFirst().compactMap(\.splay).reduce(0, +)
+            let slack = array.bottomAngle.map { ($0 - summed) / Double(joints) } ?? 0
             for j in array.elements.indices {
-                if j > 0 { current -= array.elements[j].splay ?? 0 }
-                array.elements[j].site = current
+                if j > 0 { current -= array.elements[j].splay ?? 0; current += slack }
+                array.elements[j].site = (current * 100).rounded() / 100
             }
         }
         array.id = 0
