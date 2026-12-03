@@ -28,11 +28,12 @@ final class ClairCanvasReportReaderTests: XCTestCase {
 
     func testMain() throws {
         let main = design.arrays[0]
-        XCTAssertEqual(main.elements.count, 15)
+        // The PS10 under the boxes is the system's amplifier, not a speaker.
+        XCTAssertEqual(main.elements.count, 14)
         XCTAssertEqual(main.elements.first?.pin, "Frame")
-        XCTAssertEqual(main.elements.map(\.splay), [nil, 2, 2, 4, 3, 3, 4, 3, 5, 8, 10, 10, 10, 10, nil])
+        XCTAssertEqual(main.elements.map(\.splay), [nil, 2, 2, 4, 3, 3, 4, 3, 5, 8, 10, 10, 10, 10])
         XCTAssertEqual(main.elements[10].model, "CO10 H120")
-        XCTAssertEqual(main.elements.last?.model, "PS10")
+        XCTAssertEqual(main.configuration, "L+R pair, PS10 amplifier hung below")
         XCTAssertEqual(main.linkMode, "compression")
         XCTAssertEqual(main.frame, "Frame, slider Rear")
         XCTAssertEqual(main.siteAngle, 7.78)
@@ -53,10 +54,11 @@ final class ClairCanvasReportReaderTests: XCTestCase {
         let main = design.arrays[0]
         XCTAssertEqual(main.elements.map(\.amp), ["CKT 1", "CKT 1", "CKT 2", "CKT 2", "CKT 2", "CKT 2",
                                                   "CKT 3 · NFC -2", "CKT 3 · NFC -2", "CKT 3 · NFC -2", "CKT 3 · NFC -2",
-                                                  "CKT 4 · NFC -7", "CKT 4 · NFC -7", "CKT 4 · NFC -7", "CKT 4 · NFC -7", nil])
+                                                  "CKT 4 · NFC -7", "CKT 4 · NFC -7", "CKT 4 · NFC -7", "CKT 4 · NFC -7"])
         XCTAssertEqual(main.linkRuns, [0...1, 2...5, 6...9, 10...13])
         let side = design.arrays[1]
         XCTAssertEqual(side.azimuth, 78.97)
+        XCTAssertEqual(side.configuration, "L+R pair, ±78.97° horizontal, PS10 amplifier hung below")
         XCTAssertEqual(side.linkRuns, [0...1, 2...3, 4...5, 6...7])
         XCTAssertEqual(side.elements[4].amp, "CKT 3 · NFC -1")
         let subs = design.arrays[2]
