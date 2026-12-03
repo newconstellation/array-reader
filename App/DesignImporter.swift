@@ -115,19 +115,26 @@ enum PDFLayoutText {
         guard let s = page.string else { return [] }
         let ns = s as NSString
         var glyphs: [Glyph] = []
+        // In some PDFs (Chrome/Skia prints) characterBounds(at:) doesn't count the line breaks
+        // PDFKit inserts into `string`, so its index drifts one more per line. Track that drift by
+        // checking each glyph's box against the selection of the same character, which is
+        // always placed right.
+        var drift = 0
         for i in 0..<ns.length {
             let ch = ns.substring(with: NSRange(location: i, length: 1))
             if ch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { continue }
-            let r = page.characterBounds(at: i)
+            guard let r = bounds(ofCharacter: i, on: page, drift: &drift) else { continue }
             if r.isEmpty || r.height <= 0 { continue }
             glyphs.append(Glyph(char: ch, rect: r))
         }
 
-        // Group into lines by vertical centre (PDF y grows upward, so sort descending).
+        // Group into lines by vertical centre (PDF y grows upward, so sort descending). Each glyph
+        // is compared with the one just above it, so a cell sitting a little off its row's centre
+        // (HTML reports printed to PDF) doesn't split the row in two.
         glyphs.sort { $0.rect.midY > $1.rect.midY }
         var lines: [[Glyph]] = []
         for g in glyphs {
-            if let last = lines.last?.first, abs(last.rect.midY - g.rect.midY) < max(last.rect.height, g.rect.height) * 0.5 {
+            if let last = lines.last?.last, abs(last.rect.midY - g.rect.midY) < max(last.rect.height, g.rect.height) * 0.5 {
                 lines[lines.count - 1].append(g)
             } else {
                 lines.append([g])
@@ -135,6 +142,47 @@ enum PDFLayoutText {
         }
 
         return lines.map { line in line.sorted { $0.rect.minX < $1.rect.minX } }
+    }
+
+    /// The glyph box of `page.string`'s character at `index`, from characterBounds(at: index - drift),
+    /// adjusting `drift` when that box doesn't sit where the character's selection does.
+    /// The box is centred vertically on the character's line (its selection), because some PDFs give
+    /// tight ink boxes: "rame" in "Frame" would otherwise sit lower than the "F" and split off.
+    private static func bounds(ofCharacter index: Int, on page: PDFPage, drift: inout Int) -> CGRect? {
+        let glyph = glyphBounds(ofCharacter: index, on: page, drift: &drift)
+        guard let glyph, !glyph.isEmpty,
+              let line = page.selection(for: NSRange(location: index, length: 1))?.bounds(for: page),
+              !line.isEmpty, glyph.height < line.height else { return glyph }
+        // Tight ink boxes also make lowercase letters far shorter than the text size, which the
+        // spacing rules are based on, so give each glyph at least most of its line's height.
+        let height = max(glyph.height, line.height * 0.85)
+        return CGRect(x: glyph.minX, y: line.midY - height / 2, width: glyph.width, height: height)
+    }
+
+    private static func glyphBounds(ofCharacter index: Int, on page: PDFPage, drift: inout Int) -> CGRect? {
+        let direct = page.characterBounds(at: index - drift)
+        guard let selection = page.selection(for: NSRange(location: index, length: 1)) else { return direct }
+        let target = selection.bounds(for: page)
+        guard !target.isEmpty else { return direct }
+        func matches(_ r: CGRect) -> Bool {
+            !r.isEmpty && abs(r.midX - target.midX) <= max(2, target.width * 0.6)
+                && r.midY >= target.minY - 1 && r.midY <= target.maxY + 1
+        }
+        if matches(direct) { return direct }
+        let candidates = [drift + 1, drift + 2, drift - 1, 0]
+            .filter { $0 != drift && index - $0 >= 0 && index - $0 < page.numberOfCharacters }
+            .map { ($0, page.characterBounds(at: index - $0)) }
+            .filter { matches($0.1) }
+        if let best = candidates.min(by: { abs($0.1.midX - target.midX) < abs($1.1.midX - target.midX) }) {
+            drift = best.0
+            return best.1
+        }
+        // Zero-size boxes (some punctuation) are skipped by the caller.
+        if direct.isEmpty { return direct }
+        // No glyph box lines up (the order can be far off): use the selection's box, a little
+        // shorter than the full line, like the glyph boxes above.
+        let height = target.height * 0.85
+        return CGRect(x: target.minX, y: target.midY - height / 2, width: target.width, height: height)
     }
 }
 

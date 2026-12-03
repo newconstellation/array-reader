@@ -69,6 +69,33 @@ final class ClairCanvasReportReaderTests: XCTestCase {
     }
 }
 
+/// The same report as PDFKit gives it from a Chrome-printed PDF: "Cab" and "Model()" come out as
+/// separate runs, and a box number can sit a fraction of a point off its model's line.
+final class ClairCanvasReportLayoutVariantTests: XCTestCase {
+    func testSplitHeaderAndUnevenRows() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "clair-canvas-report-runs", withExtension: "json",
+                                                  subdirectory: "Fixtures"))
+        struct R: Decodable { var x, y, size, width: Double; var text: String }
+        var runs: [PDFContentText.Run] = []
+        for r in try JSONDecoder().decode([R].self, from: Data(contentsOf: url)) {
+            if r.text == "Cab Model()" {
+                runs.append(.init(x: r.x, y: r.y, size: r.size, text: "Cab", width: 13.4))
+                runs.append(.init(x: r.x + 16.5, y: r.y, size: r.size, text: "Model()", width: 25.2))
+            } else if r.x < 25, Int(r.text) != nil {
+                // Box number a little lower than the model beside it.
+                runs.append(.init(x: r.x, y: r.y - 0.1, size: r.size, text: r.text, width: r.width))
+            } else {
+                runs.append(.init(x: r.x, y: r.y, size: r.size, text: r.text, width: r.width))
+            }
+        }
+        let design = try DesignReaders.read(texts: [""], runs: runs, name: "fixture")
+        XCTAssertEqual(design.arrays.map(\.name), ["CO10 Main L+R(Pair)", "CO10 Side L+R(Pair)", "CP218 II+Fly Sub L+R(Pair)"])
+        XCTAssertEqual(design.arrays.map(\.elements.count), [14, 8, 3])
+        XCTAssertEqual(design.arrays[0].elements.map(\.splay), [nil, 2, 2, 4, 3, 3, 4, 3, 5, 8, 10, 10, 10, 10])
+        XCTAssertEqual(design.arrays[0].linkRuns, [0...1, 2...5, 6...9, 10...13])
+    }
+}
+
 final class MartinRiggingReportReaderTests: XCTestCase {
     func testWPL() throws {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "martin-display-report", withExtension: "txt",
