@@ -2,12 +2,22 @@ import SwiftUI
 import ArrayReaderCore
 
 struct ArrayDetailView: View {
-    let array: LineArray
-    let design: SystemDesign
+    let arrayID: Int
+    @Binding var design: SystemDesign
+    /// Called after links or amp channels are changed by hand, to save the project.
+    var onChange: (SystemDesign) -> Void = { _ in }
+
     @AppStorage("unitSystem") private var units: UnitSystem = .preferred
-    @State private var checked: Set<String> = []
+    /// Boxes picked with the circles on the left, by index, for linking or setting an amp channel.
+    @State private var selected: Set<Int> = []
+    @State private var editingAmp = false
+    @State private var ampText = ""
+
+    private var index: Int? { design.arrays.firstIndex { $0.id == arrayID } }
+    private var array: LineArray { index.map { design.arrays[$0] } ?? LineArray(name: "", elements: []) }
 
     var body: some View {
+        let array = self.array
         let runs = array.linkRuns
         List {
             if (array.elements.count > 1 || array.frame != nil) && array.elements.allSatisfy({ $0.site != nil }) {
@@ -43,16 +53,17 @@ struct ArrayDetailView: View {
             }
             Section {
                 ForEach(Array(array.elements.enumerated()), id: \.element.id) { index, box in
-                    Button { toggle(box.label) } label: {
+                    Button { toggle(index) } label: {
                         HStack(alignment: .center) {
-                            Image(systemName: checked.contains(box.label) ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(checked.contains(box.label) ? .green : .secondary)
+                            Image(systemName: selected.contains(index) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(selected.contains(index) ? Color.purple : .secondary)
+                                .accessibilityLabel(selected.contains(index) ? "Selected" : "Not selected")
                             Text(box.label).monospacedDigit().frame(minWidth: 32, alignment: .leading)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(box.model)
                                 if let p = box.panflex { Text("Panflex \(p)").font(.caption).foregroundStyle(.secondary) }
                                 if let amp = box.amp {
-                                    Label(amp, systemImage: "bolt.horizontal")
+                                    Label(amp, systemImage: box.ampSetByHand == true ? "pencil" : "bolt.horizontal")
                                         .font(.caption).foregroundStyle(.secondary).labelStyle(.titleAndIcon)
                                 }
                                 if let run = runs.firstIndex(where: { $0.contains(index) }) {
@@ -80,12 +91,64 @@ struct ArrayDetailView: View {
             } header: {
                 Text(array.elements.contains { $0.splay != nil } ? "Boxes, top to bottom: set angle" : "Boxes")
             } footer: {
-                if !array.hasAmpData {
-                    Text("This file doesn't list amp channels or box links.")
+                if selected.isEmpty {
+                    Text(array.hasAmpData
+                         ? "Tap the circles to pick boxes, then link them or set their amp channel."
+                         : "This file doesn't list amp channels or box links. Tap the circles to pick boxes, then link them or set their amp channel.")
+                }
+            }
+            if array.hasHandEdits {
+                Section {
+                    Button("Reset links and amp channels set on the phone", role: .destructive) {
+                        edit { a in
+                            a.clearHandLinks()
+                            let typed = Set(a.elements.indices.filter { a.elements[$0].ampSetByHand == true })
+                            a.setAmp(nil, for: typed)
+                        }
+                    }
                 }
             }
         }
         .navigationTitle(array.name)
+        .safeAreaInset(edge: .bottom) {
+            if !selected.isEmpty { editBar(array) }
+        }
+        .alert("Amp channel", isPresented: $editingAmp) {
+            TextField("e.g. LA12X 3 ch 1", text: $ampText)
+            Button("Set") { edit { $0.setAmp(ampText, for: selected) }; selected = [] }
+            Button("Clear", role: .destructive) { edit { $0.setAmp(nil, for: selected) }; selected = [] }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("For \(selected.count == 1 ? "this box" : "these \(selected.count) boxes"). Neighbouring boxes on the same channel are shown as jumpered.")
+        }
+    }
+
+    /// Actions for the boxes picked with the circles.
+    private func editBar(_ array: LineArray) -> some View {
+        HStack(spacing: 12) {
+            Text("\(selected.count) picked").font(.subheadline).monospacedDigit()
+            Spacer()
+            Button("Link") { edit { _ = $0.link(selected) }; selected = [] }
+                .disabled(!LineArray.canLink(selected))
+            Button("Unlink") { edit { $0.unlink(selected) }; selected = [] }
+                .disabled(!selected.contains { i in array.linkRuns.contains { $0.contains(i) } })
+            Button("Amp…") {
+                let amps = Set(selected.compactMap { array.elements.indices.contains($0) ? array.elements[$0].amp : nil })
+                ampText = amps.count == 1 ? amps.first! : ""
+                editingAmp = true
+            }
+            Button("Done") { selected = [] }.fontWeight(.semibold)
+        }
+        .buttonStyle(.bordered)
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .background(.bar)
+    }
+
+    /// Applies a change to this array and saves the project.
+    private func edit(_ change: (inout LineArray) -> Void) {
+        guard let index else { return }
+        change(&design.arrays[index])
+        onChange(design)
     }
 
     /// "Link 2: jumper to #4" for the top box of a run, "Link 2: from #3" for the others.
@@ -97,8 +160,8 @@ struct ArrayDetailView: View {
         return "Link \(number): from \(labels[index - 1])" + (index < run.upperBound ? ", jumper to \(labels[index + 1])" : "")
     }
 
-    private func toggle(_ id: String) {
-        if checked.contains(id) { checked.remove(id) } else { checked.insert(id) }
+    private func toggle(_ index: Int) {
+        if selected.contains(index) { selected.remove(index) } else { selected.insert(index) }
     }
 
     @ViewBuilder private func row(_ label: String, _ value: String?) -> some View {

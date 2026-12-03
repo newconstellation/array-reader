@@ -51,6 +51,12 @@ final class ProjectStore: ObservableObject {
         return try? JSONDecoder().decode(SystemDesign.self, from: data)
     }
 
+    /// Saves changes made on the phone (links and amp channels set by hand).
+    func update(_ design: SystemDesign, for entry: Entry) {
+        do { try JSONEncoder().encode(design).write(to: fileURL(entry.id), options: .atomic) }
+        catch { lastError = error.localizedDescription }
+    }
+
     func delete(at offsets: IndexSet) {
         for i in offsets { try? FileManager.default.removeItem(at: fileURL(entries[i].id)) }
         entries.remove(atOffsets: offsets)

@@ -51,13 +51,13 @@ struct ProjectsView: View {
             .navigationTitle("Projects")
             .navigationDestination(for: ProjectStore.Entry.self) { entry in
                 if let design = store.design(for: entry) {
-                    DesignView(design: design)
+                    DesignView(design: design, entry: entry)
                 } else {
                     ContentUnavailableView("Couldn't open this project", systemImage: "exclamationmark.triangle",
                                            description: Text("Delete it and import the file again."))
                 }
             }
-            .navigationDestination(isPresented: $showingDemo) { DesignView(design: SampleDesign.demo) }
+            .navigationDestination(isPresented: $showingDemo) { DesignView(design: SampleDesign.demo, entry: nil) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gearshape") { showingSettings = true }
@@ -97,8 +97,16 @@ struct ProjectsView: View {
 }
 
 /// One project: its arrays, grouped as the design file groups them.
+/// Links and amp channels set by hand are saved back to the project (not for the demo).
 struct DesignView: View {
-    let design: SystemDesign
+    @EnvironmentObject private var store: ProjectStore
+    @State private var design: SystemDesign
+    let entry: ProjectStore.Entry?
+
+    init(design: SystemDesign, entry: ProjectStore.Entry?) {
+        _design = State(initialValue: design)
+        self.entry = entry
+    }
 
     var body: some View {
         List {
@@ -123,7 +131,11 @@ struct DesignView: View {
                 }
             }
         }
-        .navigationDestination(for: LineArray.self) { ArrayDetailView(array: $0, design: design) }
+        .navigationDestination(for: LineArray.self) { array in
+            ArrayDetailView(arrayID: array.id, design: $design) { changed in
+                if let entry { store.update(changed, for: entry) }
+            }
+        }
         .navigationTitle(design.name)
     }
 
