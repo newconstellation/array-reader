@@ -1,0 +1,26 @@
+name: ArrayReader
+options:
+  bundleIdPrefix: com.newconstellation
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  ArrayReaderCore:
+    path: .
+targets:
+  ArrayReader:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: ArrayReaderCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Array Reader
+        UILaunchScreen: {}
+        UISupportsDocumentBrowser: true
+        LSSupportsOpeningDocumentsInPlace: true
+    settings:
+      base:
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
