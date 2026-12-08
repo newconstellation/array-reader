@@ -164,13 +164,12 @@ public enum ClairCanvasReportReader: DesignLayoutReader {
             i += 1
         }
 
-        // A PowerShell (PS10) hung under the boxes is the system's amplifier, not a speaker.
-        let amps = boxes.filter { isAmplifier($0.box.model) }.map(\.box.model)
-        var array = LineArray(name: name, elements: boxes.map(\.box).filter { !isAmplifier($0.model) })
+        // A PowerShell (PS8/PS10/PS12) is amplifiers in a cabinet hung like a box, so it stays in the
+        // list. The report prints no angle for it: that is picked on the phone.
+        var array = LineArray(name: name, elements: boxes.map(\.box))
         let pair = name.contains("(Pair)") || name.contains("L+R")
         var config = pair ? "L+R pair" : nil
         if let azimuth, azimuth != 0 { config = (config.map { $0 + ", " } ?? "") + "±\(Enclosure.formatAngle(azimuth)) horizontal" }
-        for amp in amps { config = (config.map { $0 + ", " } ?? "") + "\(amp) amplifier hung below" }
         array.configuration = config
         array.azimuth = azimuth
         if let mode, !mode.isEmpty { array.linkMode = mode.lowercased() }
@@ -200,11 +199,6 @@ public enum ClairCanvasReportReader: DesignLayoutReader {
             }
         }
         return array
-    }
-
-    /// Clair PowerShell amplifier racks (PS10…), listed in the box table but not speakers.
-    static func isAmplifier(_ model: String) -> Bool {
-        model.range(of: #"^PS\s?\d+$"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// Vertical centre of boxes `a...b`.

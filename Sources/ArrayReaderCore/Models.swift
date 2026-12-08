@@ -132,6 +132,9 @@ public struct Enclosure: Codable, Hashable, Identifiable, Sendable {
     /// Jumper group set by hand on the phone. When present it decides the linking:
     /// neighbouring boxes with the same number are jumpered, whatever the amp channel says.
     public var link: Int?
+    /// True when the angle was picked on the phone; `fileSplay` keeps the file's own angle for reset.
+    public var splaySetByHand: Bool?
+    public var fileSplay: Double?
 
     public init(label: String, model: String, splay: Double? = nil, site: Double? = nil,
                 topZ: String? = nil, bottomZ: String? = nil, panflex: String? = nil, pin: String? = nil,
@@ -156,6 +159,14 @@ public struct Enclosure: Codable, Hashable, Identifiable, Sendable {
         // L-Acoustics KS28 / KS21 / SB28 / SB18 / SB15 / SB10 / SB6, Meyer 600-HP / 700-HP / 900-HP,
         // Martin SXH / SXC.
         return m.range(of: #"^(ks|sb)\s?\d|^\d{3}-hp\b|^sx[hc]\d|^c[ps]\d{3}"#, options: .regularExpression) != nil
+    }
+
+    /// A Clair Bros PowerShell (PS8, PS10, PS12): amplifiers loaded into a cabinet that hangs
+    /// in the array like a box.
+    public var isAmpCabinet: Bool { Self.isAmpCabinet(model: model) }
+
+    public static func isAmpCabinet(model: String) -> Bool {
+        model.range(of: #"^PS\s?\d+$"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// What the rigger sets on the box: the pin label if known, else the angle, else a dash.
@@ -265,7 +276,37 @@ public extension LineArray {
         for i in elements.indices { elements[i].link = nil }
     }
 
-    var hasHandEdits: Bool { elements.contains { $0.link != nil || $0.ampSetByHand == true } }
+    /// Sets the angle on the boxes' rigging (nil clears it). The aim of each box below moves with it.
+    /// Setting the file's own angle again counts as no hand edit.
+    mutating func setSplay(_ value: Double?, for indices: Set<Int>) {
+        for i in indices.sorted() where elements.indices.contains(i) {
+            let old = elements[i].splay
+            if elements[i].splaySetByHand != true {
+                elements[i].fileSplay = old
+                elements[i].splaySetByHand = true
+            }
+            elements[i].splay = value
+            if value == elements[i].fileSplay {
+                elements[i].splaySetByHand = nil
+                elements[i].fileSplay = nil
+            }
+            let delta = (value ?? 0) - (old ?? 0)
+            if delta != 0 {
+                for j in i..<elements.count { elements[j].site = elements[j].site.map { $0 - delta } }
+            }
+        }
+    }
+
+    /// Puts back the file's angle on every box whose angle was picked on the phone.
+    mutating func clearHandSplays() {
+        for i in elements.indices where elements[i].splaySetByHand == true {
+            setSplay(elements[i].fileSplay, for: [i])
+        }
+    }
+
+    var hasHandEdits: Bool {
+        elements.contains { $0.link != nil || $0.ampSetByHand == true || $0.splaySetByHand == true }
+    }
 
     private func nextLinkGroup() -> Int { (elements.compactMap(\.link).max() ?? 0) + 1 }
 }

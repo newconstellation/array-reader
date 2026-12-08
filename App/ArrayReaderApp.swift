@@ -29,7 +29,7 @@ struct ProjectsView: View {
                     ContentUnavailableView {
                         Label("No projects yet", systemImage: "speaker.wave.2")
                     } description: {
-                        Text("Import an ArrayCalc project (.dbpr, .dbev), a MAPP 3D project (.mapp) or a report PDF from Soundvision or MAPP 3D.")
+                        Text("Import an ArrayCalc project (.dbpr, .dbev), a MAPP 3D project (.mapp), a report PDF from Soundvision, MAPP 3D, Clair Bros Canvas or Martin Audio DISPLAY, or a project shared from another phone.")
                     } actions: {
                         Button("Import a file") { importing = true }.buttonStyle(.borderedProminent)
                         Button("Look at the demo") { showingDemo = true }
@@ -137,6 +137,12 @@ struct DesignView: View {
             }
         }
         .navigationTitle(design.name)
+        .toolbar {
+            ShareLink(item: ProjectFile(design: design),
+                      preview: SharePreview(design.name, image: Image(systemName: "speaker.wave.2"))) {
+                Label("Share project", systemImage: "square.and.arrow.up")
+            }
+        }
     }
 
     private func subtitle(_ a: LineArray) -> String {

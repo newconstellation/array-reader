@@ -67,4 +67,18 @@ final class LinkEditingTests: XCTestCase {
             XCTAssertFalse(Enclosure.isSub(model: m), m)
         }
     }
+
+    /// A project shared to another phone keeps the links, amp channels and angles set by hand.
+    func testSharedProjectKeepsHandEdits() throws {
+        var array = LineArray(name: "Main", elements: (1...4).map { Enclosure(label: "#\($0)", model: "CO10", splay: 2, site: -2 * Double($0)) })
+        array.link([0, 1])
+        array.setAmp("CKT 7", for: [2])
+        array.setSplay(4, for: [3])
+        let design = SystemDesign(name: "Show", source: "show.pdf", vendor: "Clair Bros Canvas report", arrays: [array])
+        let back = try JSONDesignReader.read(JSONDesignReader.write(design))
+        XCTAssertEqual(back, design)
+        XCTAssertEqual(back.arrays[0].elements[3].fileSplay, 2)
+        XCTAssertEqual(back.arrays[0].elements[3].site, -10)
+        XCTAssertTrue(back.arrays[0].hasHandEdits)
+    }
 }

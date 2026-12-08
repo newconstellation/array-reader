@@ -84,12 +84,14 @@ public struct HangGeometry: Sendable {
 
         let h = Self.boxHeight
         // Rear is narrower than the front: the faces close in by half the widest splay each.
-        let widest = max(array.elements.filter { !$0.isSub }.compactMap(\.splay).max() ?? 0, 10)
+        let widest = max(array.elements.filter { !$0.isSub && !$0.isAmpCabinet }.compactMap(\.splay).max() ?? 0, 10)
         let d = tan(CGFloat(widest / 2) * .pi / 180)
         // Built with the front on the left, mirrored at the end. Line-array boxes are
         // wedges; subs are plain rectangles, a little taller for their depth.
         for (box, aim) in zip(array.elements, aims) {
-            let (bh, bd) = box.isSub ? (Self.subHeight, CGFloat(0)) : (h, d)
+            // Amp cabinets (Clair PowerShell) are boxes too.
+            let square = box.isSub || box.isAmpCabinet
+            let (bh, bd) = square ? (Self.subHeight, CGFloat(0)) : (h, d)
             let local = [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: bd), CGPoint(x: 1, y: bh - bd), CGPoint(x: 0, y: bh)]
             let corners = local.map { place($0, at: pivot, degrees: aim) }
             boxes.append(Box(label: box.label,
@@ -97,7 +99,7 @@ public struct HangGeometry: Sendable {
                              center: place(CGPoint(x: 0.5, y: bh / 2), at: pivot, degrees: aim),
                              rearLink: place(CGPoint(x: 0.85, y: bd * 0.85), at: pivot, degrees: aim),
                              angleText: box.splay.map(Enclosure.formatAngle),
-                             isSub: box.isSub))
+                             isSub: square))
             pivot = corners[3]   // next box hangs from this one's front-bottom corner
         }
         // Mirror so the front faces right.
