@@ -7,6 +7,7 @@ import ArrayReaderCore
 enum DesignImporter {
     /// Matches the document types declared in Info.plist, so AirDrop and "Open with" offer the app.
     static let readableTypes: [UTType] = [
+        .arrayReaderProject,
         .pdf,
         UTType(importedAs: "com.dbaudio.arraycalc.dbpr"),
         UTType(importedAs: "com.dbaudio.arraycalc.dbev"),
@@ -23,6 +24,10 @@ enum DesignImporter {
         switch url.pathExtension.lowercased() {
         case "json":
             design = try JSONDesignReader.read(Data(contentsOf: url))
+        case "arrayreader":
+            // Sent from another phone: keep the name of the file it was first read from.
+            design = try JSONDesignReader.read(Data(contentsOf: url))
+            if design.source != nil { return design }
         case "pdf":
             guard let doc = PDFDocument(url: url) else { throw ImportError.unreadable("not a PDF") }
             // Some reports (Soundvision's) carry a broken character map, so PDFKit's text

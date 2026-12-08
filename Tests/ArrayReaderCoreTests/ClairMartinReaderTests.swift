@@ -28,12 +28,16 @@ final class ClairCanvasReportReaderTests: XCTestCase {
 
     func testMain() throws {
         let main = design.arrays[0]
-        // The PS10 under the boxes is the system's amplifier, not a speaker.
-        XCTAssertEqual(main.elements.count, 14)
+        // The PS10 under the boxes is an amp cabinet hung like a box, with no angle printed.
+        XCTAssertEqual(main.elements.count, 15)
+        XCTAssertEqual(main.elements.last?.model, "PS10")
+        XCTAssertTrue(main.elements[14].isAmpCabinet)
+        XCTAssertNil(main.elements[14].amp)
+        XCTAssertEqual(main.elements[14].site, main.elements[13].site)
         XCTAssertEqual(main.elements.first?.pin, "Frame")
-        XCTAssertEqual(main.elements.map(\.splay), [nil, 2, 2, 4, 3, 3, 4, 3, 5, 8, 10, 10, 10, 10])
+        XCTAssertEqual(main.elements.map(\.splay), [nil, 2, 2, 4, 3, 3, 4, 3, 5, 8, 10, 10, 10, 10, nil])
         XCTAssertEqual(main.elements[10].model, "CO10 H120")
-        XCTAssertEqual(main.configuration, "L+R pair, PS10 amplifier hung below")
+        XCTAssertEqual(main.configuration, "L+R pair")
         XCTAssertEqual(main.linkMode, "compression")
         XCTAssertEqual(main.frame, "Frame, slider Rear")
         XCTAssertEqual(main.siteAngle, 7.78)
@@ -54,11 +58,11 @@ final class ClairCanvasReportReaderTests: XCTestCase {
         let main = design.arrays[0]
         XCTAssertEqual(main.elements.map(\.amp), ["CKT 1", "CKT 1", "CKT 2", "CKT 2", "CKT 2", "CKT 2",
                                                   "CKT 3", "CKT 3", "CKT 3", "CKT 3",
-                                                  "CKT 4", "CKT 4", "CKT 4", "CKT 4"])
+                                                  "CKT 4", "CKT 4", "CKT 4", "CKT 4", nil])
         XCTAssertEqual(main.linkRuns, [0...1, 2...5, 6...9, 10...13])
         let side = design.arrays[1]
         XCTAssertEqual(side.azimuth, 78.97)
-        XCTAssertEqual(side.configuration, "L+R pair, ±78.97° horizontal, PS10 amplifier hung below")
+        XCTAssertEqual(side.configuration, "L+R pair, ±78.97° horizontal")
         XCTAssertEqual(side.linkRuns, [0...1, 2...3, 4...5, 6...7])
         XCTAssertEqual(side.elements[4].amp, "CKT 3")
         let subs = design.arrays[2]
@@ -66,6 +70,23 @@ final class ClairCanvasReportReaderTests: XCTestCase {
         XCTAssertEqual(subs.linkMode, "hard pin")
         XCTAssertTrue(subs.elements.allSatisfy(\.isSub))
         XCTAssertNil(subs.rearMotorLoad)   // printed as 0lbs
+    }
+
+    /// The amp cabinet's angle is picked on the phone; its aim follows, and reset puts it back.
+    func testAmpCabinetAngle() throws {
+        var main = design.arrays[0]
+        let aboveSite = try XCTUnwrap(main.elements[13].site)
+        main.setSplay(3, for: [14])
+        XCTAssertEqual(main.elements[14].splay, 3)
+        XCTAssertEqual(main.elements[14].site ?? 0, aboveSite - 3, accuracy: 1e-9)
+        XCTAssertEqual(main.elements[13].site, aboveSite)
+        XCTAssertTrue(main.hasHandEdits)
+        XCTAssertEqual(HangGeometry(array: main).boxes[14].angleText, "3°")
+        XCTAssertTrue(HangGeometry(array: main).boxes[14].isSub)   // drawn as a plain cabinet
+        main.clearHandSplays()
+        XCTAssertNil(main.elements[14].splay)
+        XCTAssertEqual(main.elements[14].site ?? 0, aboveSite, accuracy: 1e-9)
+        XCTAssertFalse(main.hasHandEdits)
     }
 }
 
@@ -90,8 +111,8 @@ final class ClairCanvasReportLayoutVariantTests: XCTestCase {
         }
         let design = try DesignReaders.read(texts: [""], runs: runs, name: "fixture")
         XCTAssertEqual(design.arrays.map(\.name), ["CO10 Main L+R(Pair)", "CO10 Side L+R(Pair)", "CP218 II+Fly Sub L+R(Pair)"])
-        XCTAssertEqual(design.arrays.map(\.elements.count), [14, 8, 3])
-        XCTAssertEqual(design.arrays[0].elements.map(\.splay), [nil, 2, 2, 4, 3, 3, 4, 3, 5, 8, 10, 10, 10, 10])
+        XCTAssertEqual(design.arrays.map(\.elements.count), [15, 9, 3])
+        XCTAssertEqual(design.arrays[0].elements.map(\.splay), [nil, 2, 2, 4, 3, 3, 4, 3, 5, 8, 10, 10, 10, 10, nil])
         XCTAssertEqual(design.arrays[0].linkRuns, [0...1, 2...5, 6...9, 10...13])
     }
 }

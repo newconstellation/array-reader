@@ -64,6 +64,7 @@ struct ArrayDetailView: View {
                             Text(box.label).monospacedDigit().frame(minWidth: 32, alignment: .leading)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(box.model)
+                                if box.isAmpCabinet { Text("Amp cabinet").font(.caption).foregroundStyle(.secondary) }
                                 if let p = box.panflex { Text("Panflex \(p)").font(.caption).foregroundStyle(.secondary) }
                                 if let amp = box.amp {
                                     Label(amp, systemImage: box.ampSetByHand == true ? "pencil" : "bolt.horizontal")
@@ -77,7 +78,8 @@ struct ArrayDetailView: View {
                             Spacer()
                             VStack(alignment: .trailing) {
                                 if array.hasAngles {
-                                    Text(box.pinLabel)
+                                    Label(box.pinLabel, systemImage: "pencil")
+                                        .labelStyle(PencilIfHandSet(on: box.splaySetByHand == true))
                                         .font(box.pin == nil ? .title3.weight(.semibold) : .subheadline.weight(.semibold))
                                         .monospacedDigit()
                                 }
@@ -96,15 +98,16 @@ struct ArrayDetailView: View {
             } footer: {
                 if selected.isEmpty {
                     Text(array.hasAmpData
-                         ? "Tap the circles to pick boxes, then link them or set their amp channel."
-                         : "This file doesn't list amp channels or box links. Tap the circles to pick boxes, then link them or set their amp channel.")
+                         ? "Tap the circles to pick boxes, then link them, set their amp channel or set their angle."
+                         : "This file doesn't list amp channels or box links. Tap the circles to pick boxes, then link them, set their amp channel or set their angle.")
                 }
             }
             if array.hasHandEdits {
                 Section {
-                    Button("Reset links and amp channels set on the phone", role: .destructive) {
+                    Button("Reset links, amp channels and angles set on the phone", role: .destructive) {
                         edit { a in
                             a.clearHandLinks()
+                            a.clearHandSplays()
                             let typed = Set(a.elements.indices.filter { a.elements[$0].ampSetByHand == true })
                             a.setAmp(nil, for: typed)
                         }
@@ -129,7 +132,8 @@ struct ArrayDetailView: View {
     /// Actions for the boxes picked with the circles.
     private func editBar(_ array: LineArray) -> some View {
         HStack(spacing: 12) {
-            Text("\(selected.count) picked").font(.subheadline).monospacedDigit()
+            Text("\(selected.count)").font(.subheadline.weight(.semibold)).monospacedDigit()
+                .accessibilityLabel("\(selected.count) picked")
             Spacer()
             Button("Link") { edit { _ = $0.link(selected) }; selected = [] }
                 .disabled(!LineArray.canLink(selected))
@@ -140,12 +144,22 @@ struct ArrayDetailView: View {
                 ampText = amps.count == 1 ? amps.first! : ""
                 editingAmp = true
             }
+            Menu("Angle") {
+                Button("No angle", role: .destructive) { edit { $0.setSplay(nil, for: selected) }; selected = [] }
+                ForEach(Self.angleChoices, id: \.self) { value in
+                    Button(Enclosure.formatAngle(value)) { edit { $0.setSplay(value, for: selected) }; selected = [] }
+                }
+            }
+            .disabled(selected.contains { array.elements.indices.contains($0) && array.elements[$0].pin != nil })
             Button("Done") { selected = [] }.fontWeight(.semibold)
         }
         .buttonStyle(.bordered)
         .padding(.horizontal, 16).padding(.vertical, 10)
         .background(.bar)
     }
+
+    /// Angles offered for a box set by hand: 0° to 10° in half degrees.
+    static let angleChoices: [Double] = stride(from: 0.0, through: 10.0, by: 0.5).map { $0 }
 
     /// Applies a change to this array and saves the project.
     private func edit(_ change: (inout LineArray) -> Void) {
@@ -169,6 +183,17 @@ struct ArrayDetailView: View {
 
     @ViewBuilder private func row(_ label: String, _ value: String?) -> some View {
         if let value, !value.isEmpty { LabeledContent(label, value: value) }
+    }
+}
+
+/// The angle on its own, or with a pencil when it was picked on the phone.
+private struct PencilIfHandSet: LabelStyle {
+    let on: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            if on { configuration.icon.font(.caption).foregroundStyle(.secondary) }
+            configuration.title
+        }
     }
 }
 
